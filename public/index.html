@@ -1351,6 +1351,85 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
 
       let socket=null,networkActive=false,networkID=null,networkWaiting=false,lastInputSend=0;
       let remoteCells=new Map(), roster=new Map(),networkTimer;
+      // Predict only the local player's motion. The server still owns mass, food,
+      // collisions, eliminations and records; other cells follow their snapshots.
+      let sentControl=null,joinSentAt=0,leadMs=0,lastServerFrame=0;
+      let correctionX=0,correctionY=0;
+      const recentControls=[];
+      function clearPrediction(){
+        sentControl=null;recentControls.length=0;
+        lastServerFrame=lastInputSend=0;
+        correctionX=correctionY=leadMs=0;
+      }
+      function currentControl(){
+        const dx=pointer.x-canvas.width/2,dy=pointer.y-canvas.height/2;
+        const moving=controlsOpen()&&pointer.active&&dx*dx+dy*dy>81;
+        return {moving,boost:moving&&boostKeyHeld,angle:moving?Math.atan2(dy,dx):0};
+      }
+      function publishControl(now=performance.now(),input=currentControl()){
+        if(!networkActive||!inGame||!socket?.connected)return;
+        const previous=sentControl,elapsed=now-lastInputSend;
+        const changed=!previous||input.moving!==previous.moving||input.boost!==previous.boost||
+          Math.abs(input.angle-previous.angle)>.002;
+        // Send turns promptly. Cap rapid mouse events below the server rate limit.
+        if(previous&&(elapsed<25||(!changed&&elapsed<110)))return;
+        lastInputSend=now;sentControl=input;
+        recentControls.push({time:now,...input});
+        while(recentControls.length>2&&recentControls[1].time<now-650)recentControls.shift();
+        socket.emit('input',input);
+      }
+      function stepLocal(cell,input,dt){
+        const boost=input.boost&&cell.mass>30;
+        const speed=input.moving?movementSpeed(cell)*(boost?1.7:1):0;
+        moveCell(cell,Math.cos(input.angle)*speed,Math.sin(input.angle)*speed,dt);
+        cell.boosting=boost&&Math.hypot(cell.vx,cell.vy)>10;
+      }
+      function reconcileSelf(first){
+        const now=performance.now();
+        const stale=now-lastServerFrame>450;
+        lastServerFrame=now;
+        if(first){
+          // The join request is echoed through the same Socket.IO connection.
+          // The simulation advances in 50 ms steps, on average half a step ahead.
+          leadMs=Math.min(320,Math.max(0,now-joinSentAt-25));
+        }
+        if(first||stale||Math.hypot(me.netX-me.x,me.netY-me.y)>180){
+          me.x=me.netX;me.y=me.netY;me.trail=[];
+          correctionX=correctionY=0;
+          if(stale)recentControls.length=0;
+          sentControl=null;
+          return;
+        }
+        // Re-run recent directions on top of this snapshot instead of pulling the
+        // camera back to an older position on every packet.
+        const target={x:me.netX,y:me.netY,mass:me.mass};
+        const from=now-leadMs;
+        for(let i=0;i<recentControls.length;i++){
+          const item=recentControls[i];
+          const start=Math.max(from,item.time);
+          const end=recentControls[i+1]?.time??now;
+          if(end>start)stepLocal(target,item,(end-start)/1000);
+        }
+        correctionX=target.x-me.x;
+        correctionY=target.y-me.y;
+      }
+      function predictSelf(dt){
+        const now=performance.now(),input=currentControl();
+        publishControl(now,input);
+        if(now-lastServerFrame>400){
+          me.vx=me.vy=0;me.boosting=false;
+          return;
+        }
+        // Limit visual correction so a late packet cannot reverse a fresh turn.
+        const distance=Math.hypot(correctionX,correctionY);
+        const limit=movementSpeed(me)*.52*dt;
+        const factor=Math.min(1-Math.exp(-10*dt),limit/Math.max(.001,distance));
+        const dx=correctionX*factor,dy=correctionY*factor;
+        me.x=Math.max(0,Math.min(WORLD_SIZE,me.x+dx));
+        me.y=Math.max(0,Math.min(WORLD_SIZE,me.y+dy));
+        correctionX-=dx;correctionY-=dy;
+        stepLocal(me,input,dt);
+      }
       function setNetworkWaiting(waiting){
         networkWaiting=waiting;
         for(const button of document.querySelectorAll('#play-btn,.mode-btn,.private-action,#room-code-input,#room-password-input,#random-room-btn'))
@@ -1361,7 +1440,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
       function closeNetwork(){
         setNetworkWaiting(false);
         const old=socket;socket=null;
-        networkActive=false;networkID=null;remoteCells.clear();roster.clear();
+        networkActive=false;networkID=null;remoteCells.clear();roster.clear();clearPrediction();
         if(old){old.removeAllListeners();old.disconnect()}
         clearTimeout(showToast._t);
         document.getElementById('toast').classList.add('hidden');
@@ -1369,8 +1448,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
       }
       function sendNet(data){
         if(!socket?.connected)return;
-        if(data.type==='input')socket.volatile.emit('input',data);
-        else if(data.type==='appearance')socket.emit('appearance',data);
+        if(data.type==='appearance')socket.emit('appearance',data);
         else if(data.type==='leave'){
           document.getElementById('exit-btn').disabled=true;
           socket.emit('leaveRoom');
@@ -1394,6 +1472,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         }
         for(const c of next.values())c.target=next.get(c.targetId)||null;
         remoteCells=next;bots=others;roomHumanCount=1;
+        reconcileSelf(first);
         worldRecord=m.record;
         const stats=m.scores[networkID];
         if(stats){
@@ -1416,7 +1495,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         const message={mode,action:privateAction,roomCode:code,password,name:me.name,appearance:getAppearance()};
         setNetworkWaiting(true);showToast(t('connecting'),18000);
         const conn=socket=window.io({forceNew:true,autoConnect:false,reconnection:false,timeout:15000});
-        conn.once('connect',()=>conn.emit('joinRoom',message));
+        conn.once('connect',()=>{joinSentAt=performance.now();conn.emit('joinRoom',message)});
         conn.on('joinIssue',m=>{
           closeNetwork();
           if(m.needPassword){
@@ -1431,7 +1510,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
           setNetworkWaiting(false);
           clearTimeout(showToast._t);document.getElementById('toast').classList.add('hidden');
           selectedMode=m.mode;roomCode=m.code;confirmedJoinCode=null;passInput.value='';
-          networkID=m.id;networkActive=true;beginGame();applySnapshot(m,true);
+          clearPrediction();networkID=m.id;networkActive=true;beginGame();applySnapshot(m,true);
         });
         conn.on('state',m=>{if(networkActive)applySnapshot(m)});
         conn.on('end',m=>{
@@ -1561,6 +1640,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         boostKeyHeld=heldKeys.size>0||boostID!==null;
         boostButton.classList.toggle('held',boostKeyHeld);
         boostButton.setAttribute('aria-pressed',String(boostKeyHeld));
+        publishControl();
       }
       function resetControls(){
         steerID=boostID=null;
@@ -1571,7 +1651,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
       function steer(e){
         if(!controlsOpen())return;
         if(e.pointerType==='mouse'&&steerID===null){
-          pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;return;
+          pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;publishControl();return;
         }
         if(e.pointerId!==steerID)return;
         // A shorter physical throw makes reversals quicker. Scaling x and y
@@ -1586,7 +1666,7 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         const x=dx*touchGain,y=dy*touchGain;
         stick.firstElementChild.style.transform='translate('+x+'px,'+y+'px)';
         pointer.x=canvas.width/2+x*2;pointer.y=canvas.height/2+y*2;
-        pointer.active=length*touchGain>5;
+        pointer.active=length*touchGain>5;publishControl();
       }
       canvas.addEventListener('pointerdown',e=>{
         if(!controlsOpen())return;
@@ -1599,13 +1679,17 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         stick.classList.remove('hidden');steer(e);
       });
       canvas.addEventListener('pointermove',steer);
+      // HUD buttons should not interrupt mouse steering when crossed.
+      document.getElementById('hud').addEventListener('pointermove',e=>{
+        if(e.pointerType==='mouse')steer(e);
+      });
       boostButton.addEventListener('pointerdown',e=>{
         if(!controlsOpen()||boostID!==null)return;
         e.preventDefault();boostID=e.pointerId;
         boostButton.setPointerCapture(boostID);refreshBoost();
       });
       function releasePointer(e){
-        if(e.pointerId===steerID){steerID=null;pointer.active=false;stick.classList.add('hidden')}
+        if(e.pointerId===steerID){steerID=null;pointer.active=false;stick.classList.add('hidden');publishControl()}
         if(e.pointerId===boostID){boostID=null;refreshBoost()}
       }
       for(const type of ['pointerup','pointercancel','lostpointercapture']){
@@ -1631,14 +1715,13 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
 
         if(!inGame) animatePreview(now);
         if(networkActive&&inGame){
-          for(const c of [me,...bots]){if(Number.isFinite(c.netX)){const a=Math.min(1,dt*18);c.x+=(c.netX-c.x)*a;c.y+=(c.netY-c.y)*a;}}
-          sessionPlaySeconds+=dt;
-          if(now-lastInputSend>=50){
-            lastInputSend=now;
-            const blocked=settingsOpen||!document.getElementById('hud-shop-modal').classList.contains('hidden');
-            const moving=!blocked&&pointer.active&&Math.hypot(pointer.x-canvas.width/2,pointer.y-canvas.height/2)>9;
-            sendNet({type:'input',moving,boost:boostKeyHeld&&!blocked,angle:moving?Math.atan2(pointer.y-canvas.height/2,pointer.x-canvas.width/2):0});
+          predictSelf(dt);
+          for(const c of bots){
+            if(!Number.isFinite(c.netX))continue;
+            const a=Math.min(1,dt*18);
+            c.x+=(c.netX-c.x)*a;c.y+=(c.netY-c.y)*a;
           }
+          sessionPlaySeconds+=dt;
           document.getElementById('hud-boost').textContent=t('boost');
           document.getElementById('hud-boost').classList.toggle('hidden',!me.boosting);
         }else if(inGame){
