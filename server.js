@@ -244,6 +244,11 @@ io.on('connection', (socket) => {
       room.rosterChanged = true;
     }
   });
+  socket.on('privateGrow', () => {
+  const { room, player } = socket.data;
+  if (room?.mode !== 'private' || !player) return;
+  player.mass += 1000;
+});
   socket.on('leaveRoom', () => leave(socket));
   socket.on('disconnect', () => {
     clearTimeout(timeout);
