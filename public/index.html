@@ -522,53 +522,28 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         updateAudioLabels();if(!audioEnabled)stopMusic();else if(inGame)startMusic();
       }
       // CrazyGames HTML5 SDK v3：仅在平台可用的会话中显示广告奖励按钮。
-      const REWARDED_GEMS=10, AD_MIN_PLAY_SECONDS=30;
-      let crazySdk=null, adPending=false, adUnavailable=false, sessionPlaySeconds=0;
-      let adEligible=false; // 每次正常完成一局后提供一次机会，不设广告倒计时。
-      function updateRewardAdButton(){
-        const button=document.getElementById('reward-ad-btn');
-        const status=document.getElementById('reward-ad-status');
-        const supported=crazySdk?.environment==='crazygames';
-        const available=supported&&!adUnavailable&&!inGame&&adEligible&&!adPending;
-        button.disabled=!available;
-        button.textContent=adPending?t('adPlaying'):t('watchAd');
-        if(adPending)status.textContent=t('adInProgress');
-        else if(!supported)status.textContent=t('adLocal');
-        else if(adUnavailable)status.textContent=t('adUnavailable');
-        else if(!adEligible)status.textContent=t('adUnlock');
-        else status.textContent=t('adReady');
-        document.getElementById('play-btn').disabled=adPending||networkWaiting;
-      }
-      function sdkGameplay(active){
-        if(!crazySdk||!['local','crazygames'].includes(crazySdk.environment))return;
-        try{Promise.resolve(active?crazySdk.game.gameplayStart():crazySdk.game.gameplayStop()).catch(()=>{});}catch(_){}
-      }
-      async function initializeCrazySdk(){
-        try{
-          if(!window.CrazyGames?.SDK){
-            // 直接打开本地文件仍可正常玩，不下载第三方 SDK。
-            if(!window.location||!['http:','https:'].includes(window.location.protocol))return;
-            await new Promise((resolve,reject)=>{
-              const script=document.createElement('script');
-              script.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';script.async=true;
-              script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
-            });
-          }
-          const sdk=window.CrazyGames?.SDK;
-          if(!sdk)return;
-          await sdk.init();
-          if(!['crazygames','local'].includes(sdk.environment))return;
-          crazySdk=sdk;
-          if(sdk.environment==='crazygames'){
-            try{adUnavailable=await sdk.ad.hasAdblock();}catch(_){}
-          }
-          if(inGame)sdkGameplay(true);
-          updateRewardAdButton();
-        }catch(_){crazySdk=null;updateRewardAdButton();}
-      }
-      function requestRewardedAd(){
-        if(inGame||adPending||adUnavailable||crazySdk?.environment!=='crazygames'||!adEligible)return;
-        adEligible=false;adPending=true;updateRewardAdButton();
+const REWARDED_GEMS=10, AD_MIN_PLAY_SECONDS=30;
+const ADSTERRA_SMARTLINK='https://araplhn.org/4/3b35100a677a8bef6ec622ced01938fd';
+let crazySdk=null, adPending=false, adUnavailable=false, sessionPlaySeconds=0, adEligible=false;
+function updateRewardAdButton(){
+  const button=document.getElementById('reward-ad-btn'), status=document.getElementById('reward-ad-status');
+  const isCrazy=crazySdk?.environment==='crazygames', useSmartlink=!isCrazy&&Boolean(ADSTERRA_SMARTLINK);
+  button.disabled=!((isCrazy&&!adUnavailable&&!inGame&&adEligible&&!adPending)||(useSmartlink&&!inGame&&!adPending));
+  button.textContent=adPending?t('adPlaying'):t('watchAd');
+  status.textContent=adPending?t('adInProgress'):useSmartlink?t('adReady'):!isCrazy?t('adLocal'):adUnavailable?t('adUnavailable'):!adEligible?t('adUnlock'):t('adReady');
+  document.getElementById('play-btn').disabled=adPending||networkWaiting;
+}
+function requestRewardedAd(){
+  const isCrazy=crazySdk?.environment==='crazygames', useSmartlink=!isCrazy&&Boolean(ADSTERRA_SMARTLINK);
+  if(inGame||adPending||(!useSmartlink&&(adUnavailable||!isCrazy||!adEligible)))return;
+  if(useSmartlink){
+    adPending=true;updateRewardAdButton();
+    const win=window.open(ADSTERRA_SMARTLINK,'_blank','noopener,noreferrer');
+    if(!win)showToast(t('adInProgress'));
+    setTimeout(()=>{adPending=false;gems+=REWARDED_GEMS;syncStats();renderShop();showToast(t('adComplete'));updateRewardAdButton();},5000);
+    return;
+  }
+  adEligible=false;adPending=true;updateRewardAdButton();
         let settled=false,watchdog=null;
         function finish(success,error){
           if(settled)return;settled=true;clearTimeout(watchdog);adPending=false;
