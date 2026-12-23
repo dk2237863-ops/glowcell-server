@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowCell</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050816;
+      color: #f8fafc;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+* {box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer; border:0; transition:background .15s,filter .15s}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+input{min-width:0;user-select:text;-webkit-user-select:text}
+ol{list-style:none;margin:0;padding:0}
+.hidden{display:none!important}
+.fixed{position:fixed}.inset-0{inset:0}.top-5{top:20px}.top-3{top:12px}.left-3{left:12px}.right-3{right:12px}.bottom-3{bottom:12px}.left-1\/2{left:50%}.-translate-x-1\/2{transform:translateX(-50%)}
+.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}
+.flex{display:flex}.grid{display:grid}.block{display:block}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.flex-1{flex:1;min-width:0}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gap-1{gap:4px}.gap-1\.5{gap:6px}.gap-2{gap:8px}.gap-2\.5{gap:10px}.gap-4{gap:16px}
+.space-y-0\.5>*+*{margin-top:2px}.space-y-1\.5>*+*{margin-top:6px}.space-y-2>*+*{margin-top:8px}.space-y-2\.5>*+*{margin-top:10px}.space-y-3>*+*{margin-top:12px}.space-y-4>*+*{margin-top:16px}
+.w-full{width:100%}.max-w-md{max-width:448px}.w-52{width:208px}.w-14{width:56px}.h-10{height:40px}.w-28{width:112px}.h-20{height:80px}
+.p-2{padding:8px}.p-2\.5{padding:10px}.p-3{padding:12px}.p-4{padding:16px}.p-5{padding:20px}.px-2{padding-inline:8px}.px-3{padding-inline:12px}.px-4{padding-inline:16px}.py-1{padding-block:4px}.py-1\.5{padding-block:6px}.py-2{padding-block:8px}.py-3{padding-block:12px}.py-4{padding-block:16px}.pb-2{padding-bottom:8px}.mb-1{margin-bottom:4px}
+.rounded-lg{border-radius:8px}.rounded-xl{border-radius:12px}.rounded-2xl{border-radius:16px}.border{border:1px solid}.border-b{border-bottom:1px solid}.border-slate-800{border-color:#1e293b}.border-slate-700{border-color:#334155}.border-slate-600{border-color:#475569}.border-sky-400{border-color:#38bdf8}.border-sky-400\/50{border-color:#38bdf880}
+.bg-slate-900{background:#0f172a}.bg-slate-800{background:#1e293b}.bg-slate-900\/90{background:#0f172ae6}.bg-slate-900\/95{background:#0f172af2}.bg-slate-900\/85{background:#0f172ad9}.bg-slate-950\/75{background:#020617bf}.bg-slate-950\/70{background:#020617b3}.bg-slate-950\/80{background:#020617cc}.bg-slate-950\/85{background:#020617d9}.bg-slate-800\/70{background:#1e293bb3}.bg-sky-950\/70{background:#082f49b3}.bg-sky-950\/60{background:#082f4999}.bg-sky-950\/85{background:#082f49d9}
+.text-xs{font-size:12px}.text-\[11px\]{font-size:11px}.text-sm{font-size:14px}.text-lg{font-size:18px}.text-center{text-align:center}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-black{font-weight:900}
+.text-slate-100{color:#f1f5f9}.text-slate-200{color:#e2e8f0}.text-slate-300{color:#cbd5e1}.text-slate-400{color:#94a3b8}.text-sky-200{color:#bae6fd}.text-sky-300{color:#7dd3fc}.text-fuchsia-300{color:#f0abfc}.text-white{color:#fff}
+.bg-gradient-to-r{background:linear-gradient(90deg,#0ea5e9,#6366f1,#d946ef)}.shadow-lg{box-shadow:0 8px 20px #0005}.shadow-2xl{box-shadow:0 20px 50px #0005}.backdrop-blur-sm{backdrop-filter:blur(4px)}
+.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.overflow-y-auto{overflow-y:auto}
+#menu-overlay{display:flex;align-items:center;justify-content:center;overflow:auto}
+#menu-grid{width:min(1160px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"shop mode preview";align-items:start;gap:16px;margin:auto}
+#shop-panel{grid-area:shop}#mode-panel{grid-area:mode}#preview-panel{grid-area:preview}
+#game-canvas{touch-action:none}
+#hud-shop-modal{overflow:auto}
+#hud-shop-modal>div{margin:auto}
+#toast{max-width:calc(100vw - 24px);text-align:center;white-space:normal}
+@media(max-width:760px){#menu-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"mode mode" "shop preview";max-width:560px}#menu-overlay{align-items:flex-start}#hud>div:first-child{right:12px;top:54px;max-width:calc(100% - 24px)}#hud>div:nth-child(2){left:12px;justify-content:flex-end}#hud>div:nth-child(3){width:160px}#minimap{width:96px;height:96px}}
+@media(max-width:450px){#menu-grid{grid-template-columns:1fr;grid-template-areas:"mode" "shop" "preview"}}
+
+#hud-shop-modal>div{max-height:calc(100dvh - 32px);overflow:auto}
+#skin-list button,#hud-skin-list button{min-width:0}
+
+#map-panel{padding:7px;display:flex;flex-direction:column;gap:4px}
+#minimap{display:block;width:176px;height:176px;border-radius:7px}
+.map-title,.map-legend{font-size:10px;display:flex;align-items:center;justify-content:space-between;gap:5px;color:#cbd5e1}
+@media(max-width:760px){#minimap{width:105px;height:105px}.map-legend{font-size:8px;gap:3px}.map-title{font-size:9px}}
+
+#skin-list,#hud-skin-list{max-height:min(420px,52vh);overflow:auto;overscroll-behavior:contain;padding-right:3px;scrollbar-width:thin;scrollbar-color:#475569 #0f172a}
+#skin-list button,#hud-skin-list button{min-height:94px}
+ 
+#population-display{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;border-right:1px solid #334155;white-space:nowrap}
+.population-label{font-size:12px;color:#cbd5e1;font-weight:700}
+#map-population{font-size:23px;line-height:1.05;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.025em;text-shadow:0 0 12px #38bdf866}
+@media(max-width:450px){#population-display{gap:5px;padding-right:8px}#map-population{font-size:19px}}
+
+/* LLA 原创启动品牌画面 */
+#startup-screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;animation:lla-screen 2.15s ease both}
+#startup-screen::before{content:"";position:absolute;width:min(60vw,620px);aspect-ratio:1;border-radius:50%;background:transparent;animation:lla-glow 2.15s ease both;pointer-events:none}
+#startup-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;animation:lla-logo 2.15s cubic-bezier(.2,.8,.2,1) both}
+#startup-brand img{width:min(70vw,430px);height:auto;display:block;filter:none}
+#startup-game-name{font-size:clamp(13px,2vw,17px);font-weight:500;letter-spacing:.06em;color:#fff;text-align:center}
+#startup-skip{position:absolute;bottom:24px;right:24px;color:#fff;background:transparent;padding:9px 12px;font-size:12px;border:1px solid #444;border-radius:8px}
+#startup-skip:hover{background:#222}
+@keyframes lla-screen{0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes lla-logo{0%{opacity:0;transform:translateY(8px) scale(.89)}28%,75%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:scale(1.03)}}
+@keyframes lla-glow{0%{opacity:0;transform:scale(.7)}45%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#startup-screen,#startup-brand,#startup-screen::before{animation:none}}
+
+.private-action{border:1px solid #334155;background:#1e293b;color:#cbd5e1;padding:8px;border-radius:10px;font-size:12px;font-weight:700}
+.private-action.active{border-color:#38bdf8;background:#082f49;color:#bae6fd}
+#reward-ad-btn{background:#133b4e;border:1px solid #38bdf8;color:#e0f2fe}
+#reward-ad-btn:disabled{opacity:.62;cursor:not-allowed;background:#0f172a;border-color:#475569;filter:none}
+#exit-btn{background:#7f1d1d;border:1px solid #fb7185;color:#fff;box-shadow:0 2px 10px #0006}
+#exit-btn:hover{background:#b91c1c}
+
+.settings-button{color:#e2e8f0;background:#1e293b;border:1px solid #475569;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;white-space:normal}
+#settings-modal{z-index:42}
+#settings-panel{width:min(400px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+#sensitivity-range{height:32px;margin:4px 0 0;touch-action:none}
+#sensitivity-reset{color:#a8dcff;font-size:12px;font-weight:600;padding:6px 10px;min-height:32px}
+#sensitivity-controls{padding:10px 12px 4px;border:1px solid #283e5b;border-radius:12px;background:#09152a}
+#sensitivity-controls .setting-line{gap:8px}
+#sensitivity-controls label{flex:1}
+#sensitivity-value{font-weight:800}
+#settings-panel{overscroll-behavior:contain}
+@media(max-height:520px){#settings-panel{padding:12px}#settings-panel>*+*{margin-top:7px}#settings-modal{padding-block:6px}#settings-panel{max-height:calc(100dvh - 12px)}}
+#settings-title{font-size:19px}
+.setting-line{display:flex;justify-content:space-between;align-items:center;color:#e2e8f0;font-size:14px;font-weight:600}
+#volume-value,#sensitivity-value{font-variant-numeric:tabular-nums;color:#7dd3fc}
+#volume-range,#sensitivity-range{display:block;width:100%;accent-color:#38bdf8;cursor:pointer}
+#language-select{display:block;width:100%;padding:10px;background:#020617;color:#fff;border:1px solid #475569;border-radius:10px;font:inherit}
+#mode-buttons button,#private-create-btn,#private-join-btn{overflow-wrap:anywhere;min-width:0}
+@media(max-width:760px){#hud-settings-btn{max-width:95px;padding-inline:6px}#hud>div:nth-child(2){gap:4px;flex-wrap:wrap}#hud>div:first-child{top:64px}}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-tab{overflow-wrap:anywhere;min-width:0}
+.shop-name{font-size:11px;line-height:1.2;text-align:center;overflow-wrap:anywhere;width:100%;color:#e2e8f0}
+  #toast { pointer-events:none;max-width:calc(100% - 32px);text-align:center }
+body:has(#hud:not(.hidden)) #toast {top:76px}
+@media(max-width:760px){body:has(#hud:not(.hidden)) #toast {top:132px}}
+
+#mobile-boost{display:none;position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;border:2px solid #70daff;box-shadow:0 0 22px #039cff55,inset 0 0 16px #1575ad80;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;background:radial-gradient(ellipse at top,#075680e8,#0a1839ed);color:#e0faff;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;font-weight:800;font-size:11px}
+#mobile-boost svg{width:30px;height:30px;fill:currentColor}
+#mobile-boost span{display:block;max-width:72px;overflow-wrap:anywhere}
+#mobile-boost.low{background:#101c32e6;color:#b5cce0;border-color:#678097;box-shadow:none}
+#mobile-boost:not(.low) small{display:none}
+#mobile-boost.held{transform:scale(.94);border-color:white}
+#mobile-boost.running{color:#fff;background:linear-gradient(150deg,#0abde2,#6744df);box-shadow:0 0 28px #00ceff9c}
+#stick{position:fixed;top:0;left:0;width:84px;height:84px;border-radius:50%;border:1.5px solid #adf2ff95;background:#07294760;pointer-events:none;display:grid;place-items:center}
+#stick i{width:34px;height:34px;border-radius:50%;background:#9de6ffbd;border:2px solid #d3f6ff;box-shadow:0 0 12px #0ea5e980}
+html.touch #mobile-boost{display:flex}
+html.touch #map-panel{bottom:calc(120px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right))}
+html.touch #minimap{width:98px;height:98px}
+html.touch #hud>div:nth-child(3){bottom:calc(12px + env(safe-area-inset-bottom));max-width:42vw}
+html.touch #hud>div:nth-child(2){gap:5px}
+html.touch #hud>div:nth-child(2) button{padding:7px 8px;font-size:11px}
+html.touch #hud>div:first-child{font-size:11px;padding:6px 8px;gap:5px}
+html.touch #game-canvas{ -webkit-touch-callout:none }
+@media(max-height:520px) and (orientation:landscape){
+ html.touch #map-panel{bottom:12px;right:calc(126px + env(safe-area-inset-right))}
+ html.touch #minimap{width:82px;height:82px}
+ html.touch #map-panel .map-title,html.touch #map-panel .map-legend{display:none}
+ html.touch #hud>div:nth-child(3){width:132px;padding:7px}
+ html.touch #hud>div:nth-child(3) li:nth-child(n+4){display:none}
+ html.touch #hud>div:first-child{top:9px;left:9px;right:auto;max-width:calc(100vw - 340px)}
+ html.touch #hud>div:nth-child(2){top:8px;left:auto;max-width:310px;flex-wrap:wrap}
+ html.touch #hud-mode{white-space:nowrap}
+ html.touch #population-display{gap:3px;padding-right:4px}
+ html.touch #map-population{font-size:17px}
+ html.touch #toast{font-size:11px;max-width:68vw}
+ html.touch body:has(#hud:not(.hidden)) #toast{top:84px}
+}
+@media(max-width:360px){html.touch #hud>div:nth-child(2) button{font-size:10px;padding:6px}}
+</style>
+</head>
+<body>
+  <div id="startup-screen" role="dialog" aria-label="LLA startup">
+    <div id="startup-brand"><img alt="LLA" src="data:image/png;base64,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"><div id="startup-game-name">This game is developed by LLA studio</div></div>
+    <button id="startup-skip" type="button" data-i18n="skip">Skip</button>
+  </div>
+  <!-- 游戏画布 -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 提示框（替代 alert） -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden rounded-xl bg-slate-900/95 border border-sky-400/50 px-4 py-2 text-xs font-semibold text-sky-200 shadow-lg"></div>
+
+  <!-- 主菜单 -->
+  <div id="menu-overlay" class="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="menu-grid">
+
+      <!-- 中间：模式选择与开始区 -->
+      <div id="mode-panel" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-4 shadow-2xl">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-300" data-i18n="mode">Game mode</div>
+          <div class="grid grid-cols-3 gap-2" id="mode-buttons">
+            <button type="button" data-mode="online" class="mode-btn rounded-xl py-2 text-xs font-bold border border-sky-400 bg-sky-950/70 text-sky-200" data-i18n="online">Play Online</button>
+            <button type="button" data-mode="ai" class="mode-btn rounded-xl py-2 text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="practice">AI Practice</button>
+            <button type="button" data-mode="private" class="mode-btn rounded-xl py-2 text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="private">Private</button>
+          </div>
+        </div>
+
+        <!-- 私人房间 7 位数字房间号 -->
+        <div id="private-room-box" class="hidden space-y-1.5 rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="private-create-btn" type="button" class="private-action active" data-i18n="create">Create room</button>
+            <button id="private-join-btn" type="button" class="private-action" data-i18n="join">Join room</button>
+          </div>
+          <label for="room-code-input" class="block text-xs text-slate-300 font-semibold" data-i18n="roomCode">Room code (0000001–3333333)</label>
+          <div class="flex gap-2">
+            <input id="room-code-input" type="text" inputmode="numeric" maxlength="7" placeholder="e.g. 0000001" data-i18n-placeholder="example"
+              class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+            <button id="random-room-btn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200" data-i18n="random">Random</button>
+          </div>
+          <div id="private-password-row" class="space-y-1.5">
+            <label id="room-password-label" for="room-password-input" class="block text-xs text-slate-300 font-semibold" data-i18n="passOptional">Password (optional, 5 digits)</label>
+            <input id="room-password-input" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Leave blank to use room code only" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div id="private-room-status" class="text-[11px] text-slate-400" aria-live="polite" data-i18n="createHint">Create an unlisted room. Password optional.</div>
+        </div>
+
+        <!-- 统计与取证 -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-950/80 p-2.5 border border-slate-800">
+            <div class="text-[11px] text-slate-400">💎 <span data-i18n="gems">Sapphires</span></div>
+            <div id="stat-gems" class="text-lg font-bold text-sky-300">100</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 p-2.5 border border-slate-800">
+            <div class="text-[11px] text-slate-400" data-i18n="best">Personal Best</div>
+            <div id="stat-best" class="text-lg font-bold text-sky-300">20</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 p-2.5 border border-slate-800">
+            <div class="text-[11px] text-slate-400" data-i18n="world">World Record</div>
+            <div id="stat-world" class="text-lg font-bold text-fuchsia-300">20</div>
+          </div>
+        </div>
+
+        <!-- 昵称与开始 -->
+        <div class="space-y-2">
+          <label class="block text-xs text-slate-300 font-semibold" for="nickname-input" data-i18n="nickname">Nickname</label>
+          <input id="nickname-input" type="text" maxlength="12" autocomplete="off" spellcheck="false"
+            class="w-full rounded-xl bg-slate-950/80 border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+        </div>
+
+        <button id="play-btn" type="button" class="w-full rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 py-3 text-sm font-black text-white shadow-lg hover:brightness-110 active:scale-[0.99]" data-i18n="play">Play</button>
+
+        <div id="reward-ad-area" class="rounded-xl bg-slate-950/80 border border-slate-700 p-3 space-y-1.5">
+          <button id="reward-ad-btn" type="button" disabled class="w-full rounded-lg py-2 text-sm font-bold" data-i18n="watchAd">▶ Watch ad · +10 💎</button>
+          <div id="reward-ad-status" class="text-[11px] text-slate-400 text-center" aria-live="polite" data-i18n="adLocal">Real ads are only available on CrazyGames.</div>
+        </div>
+        <!-- 广告开始 -->
+        <div style="display:flex;justify-content:center;min-height:250px;margin:0 -12px;overflow:hidden">
+          <script>
+            atOptions = {'key':'7b54aa667fda118abc3edcb9b15f0f25','format':'iframe','height':250,'width':300,'params':{}};
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/7b54aa667fda118abc3edcb9b15f0f25"></script>
+        </div>
+        <a href="https://araplhn.org/4/3b35100a677a8bef6ec622ced01938fd" target="_blank" rel="noopener noreferrer sponsored" style="display:block;text-align:center;font-size:12px;color:#94a3b8">广告 · 赞助链接 / Sponsored</a>
+        <!-- 广告结束 -->
+        <div class="grid grid-cols-2 gap-2"><button id="menu-audio-btn" type="button" class="w-full rounded-xl bg-slate-800 border border-slate-700 py-2 text-xs font-bold" data-i18n="soundOn">🔊 Sound: on</button><button id="menu-settings-btn" type="button" class="settings-button" data-i18n="settings">Settings</button></div>
+        <div class="text-[11px] text-slate-400 text-center">
+          <span data-i18n="controls">Mouse / touch to move · Space / Shift to boost</span><br><span data-i18n="localInfo">Online: real multiplayer · Private: invite by room code</span>
+        </div>
+      </div>
+
+      <!-- 右侧：上面当前皮肤外观预览，下面皮肤商城 -->
+        <!-- 右侧：当前皮肤预览 -->
+        <div id="preview-panel" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="text-xs font-bold text-slate-200" data-i18n="skin">Current skin</span>
+            <span class="text-[11px] text-sky-300 font-semibold">💎 <span id="current-skin-gems">100</span></span>
+          </div>
+          <div id="current-skin-preview" class="flex items-center justify-center rounded-xl bg-slate-950/80 border border-slate-800 py-4"></div>
+        </div>
+
+        <!-- 左侧：皮肤商城 -->
+        <div id="shop-panel" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="text-sm font-bold text-slate-100" data-i18n="shop">Skin shop</span>
+            <span class="text-xs text-slate-300">💎 <span data-i18n="gems">Sapphires</span>: <strong id="shop-gems" class="text-sky-300">100</strong></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="shop-tabs">
+            <button type="button" data-cat="color" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-sky-400 bg-sky-950/60 text-sky-200" data-i18n="color">Color</button>
+            <button type="button" data-cat="cloth" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="cloth">Outfits</button>
+            <button type="button" data-cat="hat" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="hat">Hats</button>
+            <button type="button" data-cat="trail" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="trail">Trails</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="skin-list"></div>
+        </div>
+    </div>
+  </div>
+
+  <!-- 对局内 HUD -->
+  <div id="hud" class="fixed inset-0 z-10 pointer-events-none hidden">
+    <div class="fixed top-3 left-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs">
+      <div id="population-display"><span class="population-label" data-i18n="population">Players</span><strong id="map-population">1/50</strong></div>
+      <div class="text-slate-400"><span data-i18n="mode">Game mode</span>: <span id="hud-mode" class="text-fuchsia-300 font-bold">ONLINE</span></div>
+      <div class="text-slate-400"><span data-i18n="mass">Mass</span>: <span id="hud-mass" class="text-white font-bold">20</span></div>
+      <div class="text-slate-400">💎 <span data-i18n="gems">Sapphires</span>: <span id="hud-gems" class="text-sky-300 font-bold">100</span></div>
+      <div id="hud-boost" class="text-sky-300 font-semibold hidden" data-i18n="boost">Boost</div>
+    </div>
+
+    <div class="fixed top-3 right-3 flex items-center gap-2 pointer-events-auto">
+      <button id="hud-audio-btn" type="button" class="rounded-xl bg-slate-900/85 border border-slate-700 px-3 py-2 text-xs font-bold" aria-label="Toggle sound">🔊</button>
+      <button id="hud-settings-btn" type="button" class="settings-button" data-i18n="settings">Settings</button>
+      <button id="hud-shop-btn" type="button" class="rounded-xl bg-sky-950/85 border border-sky-400/50 px-3 py-2 text-xs font-bold text-sky-200 hover:bg-sky-900">
+        💎 <span data-i18n="shop">Skin shop</span>
+      </button>
+      <button id="exit-btn" type="button" class="rounded-xl px-4 py-2 text-sm font-bold" data-i18n="exit">Exit match</button>
+    </div>
+
+    <!-- 排行榜 -->
+    <div class="fixed bottom-3 left-3 w-52 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 text-xs">
+      <div class="text-[11px] font-bold text-slate-300 mb-1" data-i18n="leaderboard">Leaderboard</div>
+      <ol id="leaderboard" class="space-y-0.5 text-[11px] text-slate-200"></ol>
+    </div>
+
+    <!-- 小地图 -->
+    <div id="map-panel" class="fixed bottom-3 right-3 rounded-xl bg-slate-950/85 border border-slate-800">
+      <div class="map-title" data-i18n="minimap">Minimap</div>
+      <canvas id="minimap" width="176" height="176" aria-label="Minimap"></canvas>
+      <div class="map-legend"><span style="color:#fff">◎ <span data-i18n="self">You</span></span><span style="color:#fff">● <span data-i18n="others">Other cells</span></span></div>
+    </div>
+    <div id="stick" class="hidden" aria-hidden="true"><i></i></div>
+    <button type="button" id="mobile-boost" class="low" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 1 3.5 14.1h7L9.3 23l11.2-13.1h-7z"/></svg>
+      <span data-i18n="boost">Boost</span><small>&gt;30</small>
+    </button>
+  </div>
+
+  <!-- 对局内皮肤商城弹窗 -->
+  <div id="hud-shop-modal" class="fixed inset-0 z-30 hidden flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <span class="text-sm font-bold text-slate-100" data-i18n="shop">Skin shop</span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-sky-300">💎 <strong id="hud-shop-gems">100</strong></span>
+          <button id="close-hud-shop-btn" type="button" class="rounded-lg bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:text-white" data-i18n="close">Close</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5" id="hud-shop-tabs">
+        <button type="button" data-cat="color" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-sky-400 bg-sky-950/60 text-sky-200" data-i18n="color">Color</button>
+        <button type="button" data-cat="cloth" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="cloth">Outfits</button>
+        <button type="button" data-cat="hat" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="hat">Hats</button>
+            <button type="button" data-cat="trail" class="shop-tab rounded-lg py-1.5 text-[11px] font-bold border border-slate-700 bg-slate-800/70 text-slate-300" data-i18n="trail">Trails</button>
+      </div>
+      <div id="hud-skin-list" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="fixed inset-0 hidden flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div id="settings-panel" class="rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <strong id="settings-title" data-i18n="settings">Settings</strong>
+        <button id="close-settings-btn" type="button" class="settings-button" data-i18n="close">Close</button>
+      </div>
+      <div class="setting-line">
+        <label for="volume-range" data-i18n="volume">Volume</label>
+        <output id="volume-value" for="volume-range">60%</output>
+      </div>
+      <input id="volume-range" type="range" min="0" max="100" step="1" value="60" />
+      <div id="sensitivity-controls">
+        <div class="setting-line">
+          <label for="sensitivity-range" data-i18n="sensitivity">Touch sensitivity</label>
+          <output id="sensitivity-value" for="sensitivity-range">150%</output>
+          <button class="settings-button" id="sensitivity-reset" type="button" data-i18n="resetSensitivity">Reset</button>
+        </div>
+        <input id="sensitivity-range" type="range" min="50" max="250" step="5" value="150" />
+      </div>
+      <button id="settings-sound-btn" class="settings-button w-full" type="button">Sound: on</button>
+      <div class="setting-line"><label for="language-select" data-i18n="language">Language</label></div>
+      <select id="language-select"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="tr">Türkçe</option><option value="it">Italiano</option></select>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function () {
+      const startupScreen=document.getElementById('startup-screen');
+      const startupSkip=document.getElementById('startup-skip');
+      const mainMenu=document.getElementById('menu-overlay');
+      let introDone=false;
+      mainMenu.inert=true;
+      function finishIntro(){
+        if(introDone)return;introDone=true;
+        startupScreen.classList.add('hidden');
+        mainMenu.inert=false;
+      }
+      startupSkip.addEventListener('click',finishIntro);
+      startupScreen.addEventListener('click',finishIntro);
+      window.addEventListener('keydown',e=>{if(!introDone&&(e.code==='Escape'||e.code==='Enter'||e.code==='Space')){e.preventDefault();finishIntro();}});
+      setTimeout(finishIntro,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?650:2200);
+      const WORLD_SIZE = 6400;
+      const FOOD_COUNT = 960;
+      const AI_START_MASSES = [1800,1600,1400,1200,1000,900,820,740,670,600,540,480,430,380,340,300,270,240,220,200,180,165,150,135,120,110,100,90,80,70,65,60,55,50,45,40,38,36,34,32,30,28,26,25,24,23,22,21,20];
+      const MAX_ENTITIES = 50; // 单房严格 50 人/球上限（含玩家与 AI）
+      const AI_FILL_THRESHOLD = 30;
+      const AI_FILL_MIN = 31;
+      const AI_FILL_MAX = 50;
+      const INITIAL_MASS = 20;
+
+      function stored(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+      function readNumber(key, fallback, min = 0) {
+        const raw = stored(key);
+        const n = raw === null ? NaN : Number(raw);
+        return Number.isFinite(n) ? Math.max(min, Math.floor(n)) : fallback;
+      }
+      function loadJSON(key, fallback) {
+        try {
+          const raw = stored(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      const LOCALES={"en":{"skip":"Skip","mode":"Game mode","online":"Play Online","practice":"AI Practice","private":"Private","create":"Create room","join":"Join room","roomCode":"Room code (0000001–3333333)","example":"e.g. 0000001","random":"Random","passOptional":"Password (optional, 5 digits)","passRequired":"Password (5 digits)","noPassword":"Leave blank to use room code only","enterPassword":"Enter 5-digit password","createHint":"Create an unlisted room. Password optional.","joinHint":"Confirm the room code. If no password is needed, join directly.","protectedHint":"This room requires a password.","createEnter":"Create & enter","confirmCode":"Confirm room code","confirmPass":"Confirm password & join","gems":"Sapphires","best":"Personal Best","world":"World Record","nickname":"Nickname","play":"Play","watchAd":"▶ Watch ad · +10 💎","adPlaying":"Ad playing…","adLocal":"Real ads are only available on CrazyGames.","adUnavailable":"Ads are unavailable. You can still play.","adUnlock":"Play a round for 30 seconds to unlock a reward ad.","adReady":"Watch one ad to earn 10 sapphires.","adInProgress":"Reward is granted after the ad completes.","adComplete":"Ad completed · +10 💎","adFail":"No ad available. Keep playing.","soundOn":"🔊 Sound: on","soundOff":"🔇 Sound: off","controls":"Mouse / touch to move · Space / Shift to boost","localInfo":"Online multiplayer · Join private rooms by code","skin":"Current skin","shop":"Skin shop","color":"Color","cloth":"Outfits","hat":"Hats","population":"Players","mass":"Mass","boost":"Boost","exit":"Exit match","leaderboard":"Leaderboard","minimap":"Minimap","self":"You","others":"Other cells","close":"Close","equipped":"Equipped","equip":"Equip","buy":"Buy","insufficient":"Not enough sapphires.","invalidCode":"Enter a valid code: 0000001–3333333.","invalidPass":"Leave the password blank or enter exactly 5 digits.","roomExists":"Room already exists. Join it or choose another code.","notFound":"Room not found. Check the code.","wrongPass":"Incorrect room password.","eaten":"Eaten by {name}","noRecord":"This mode does not count toward Personal Best or World Record.","exited":"Match exited","earned":"{reason} · +{amount} 💎","settings":"Settings","volume":"Volume","language":"Language","sound":"Music & sound effects","trail":"Trails","connecting":"Connecting to server…","disconnected":"Connection lost. Please rejoin.","serverFull":"Server is full. Try again later.","roomFull":"This room is full.","tryAgain":"Please wait and try again.","needServer":"Open the game through the running server, not as a local file.","touchControls":"Drag to move · Hold ⚡ to boost above 30 mass","sensitivity":"Touch sensitivity","resetSensitivity":"Reset"},"zh-CN":{"skip":"跳过","mode":"游戏模式","online":"在线对战","practice":"AI 练习","private":"私人房间","create":"创建房间","join":"加入房间","roomCode":"房间号（0000001–3333333）","example":"例如 0000001","random":"随机码","passOptional":"房间密码（可选，5 位数字）","passRequired":"输入房间密码（5 位数字）","noPassword":"留空则只需房间号","enterPassword":"请输入五位密码","createHint":"创建不公开的私人房间，密码可选。","joinHint":"输入房间号并确认，无密码直接进入。","protectedHint":"该房间需要密码。","createEnter":"创建并进入","confirmCode":"确认房间号","confirmPass":"确认密码并加入","gems":"蓝宝石","best":"个人纪录","world":"世界纪录","nickname":"玩家昵称","play":"开始对战","watchAd":"▶ 观看广告 · +10 💎","adPlaying":"广告播放中…","adLocal":"真实广告仅在 CrazyGames 平台可用。","adUnavailable":"暂无广告，仍可正常游戏。","adUnlock":"完成一局至少 30 秒的游戏后解锁。","adReady":"完整观看一次广告获得 10 蓝宝石。","adInProgress":"完整观看后发放奖励。","adComplete":"广告完成 · 获得 10 💎","adFail":"暂时没有可用广告，继续游戏即可。","soundOn":"🔊 声音：开","soundOff":"🔇 声音：关","controls":"鼠标/触控移动 · 空格/Shift 冲刺","localInfo":"联机对战 · 私人房间可用房间号加入","skin":"当前皮肤","shop":"皮肤商城","color":"颜色","cloth":"服饰","hat":"帽子","population":"人数","mass":"质量","boost":"冲刺","exit":"退出对局","leaderboard":"排行榜","minimap":"小地图","self":"自己","others":"其他球","close":"关闭","equipped":"已装备","equip":"装备","buy":"购买","insufficient":"蓝宝石不足。","invalidCode":"请输入 0000001–3333333 内的七位房间号。","invalidPass":"密码必须留空或恰好为 5 位数字。","roomExists":"该房间已存在，请加入或更换房间号。","notFound":"未找到该房间，请核对房间号。","wrongPass":"房间密码不正确。","eaten":"被 {name} 吞噬","noRecord":"此模式成绩不计入个人纪录或世界纪录。","exited":"已退出对局","earned":"{reason} · 获得 {amount} 💎","settings":"设置","volume":"音量","language":"语言","sound":"音乐和音效","trail":"拖尾","connecting":"正在连接服务器…","disconnected":"连接已断开，请重新加入。","serverFull":"服务器已满，请稍后再试。","roomFull":"此房间已满。","tryAgain":"请稍后重试。","needServer":"请通过运行中的服务器打开游戏，而不是直接打开本地文件。","touchControls":"拖动控制方向 · 质量大于 30 时按住 ⚡ 冲刺","sensitivity":"触屏灵敏度","resetSensitivity":"重置"},"zh-TW":{"skip":"跳過","mode":"遊戲模式","online":"線上對戰","practice":"AI 練習","private":"私人房間","create":"建立房間","join":"加入房間","roomCode":"房間號（0000001–3333333）","example":"例如 0000001","random":"隨機碼","passOptional":"房間密碼（選填，5 位數字）","passRequired":"輸入房間密碼（5 位數字）","noPassword":"留空則只需房間號","enterPassword":"請輸入五位密碼","createHint":"建立不公開的私人房間，密碼選填。","joinHint":"輸入房間號並確認，無密碼直接進入。","protectedHint":"該房間需要密碼。","createEnter":"建立並進入","confirmCode":"確認房間號","confirmPass":"確認密碼並加入","gems":"藍寶石","best":"個人紀錄","world":"世界紀錄","nickname":"玩家暱稱","play":"開始對戰","watchAd":"▶ 觀看廣告 · +10 💎","adPlaying":"廣告播放中…","adLocal":"真實廣告僅在 CrazyGames 平台可用。","adUnavailable":"暫無廣告，仍可正常遊戲。","adUnlock":"完成一局至少 30 秒的遊戲後解鎖。","adReady":"完整觀看一次廣告獲得 10 藍寶石。","adInProgress":"完整觀看後發放獎勵。","adComplete":"廣告完成 · 獲得 10 💎","adFail":"暫時沒有可用廣告，繼續遊戲即可。","soundOn":"🔊 聲音：開","soundOff":"🔇 聲音：關","controls":"滑鼠／觸控移動 · 空白鍵／Shift 衝刺","localInfo":"連線對戰 · 私人房間可用房間號加入","skin":"目前造型","shop":"造型商店","color":"顏色","cloth":"服飾","hat":"帽子","population":"人數","mass":"質量","boost":"衝刺","exit":"退出對局","leaderboard":"排行榜","minimap":"小地圖","self":"自己","others":"其他球","close":"關閉","equipped":"已裝備","equip":"裝備","buy":"購買","insufficient":"藍寶石不足。","invalidCode":"請輸入 0000001–3333333 內的七位房間號。","invalidPass":"密碼必須留空或正好為 5 位數字。","roomExists":"該房間已存在，請加入或更換房間號。","notFound":"找不到該房間，請確認房間號。","wrongPass":"房間密碼不正確。","eaten":"被 {name} 吞噬","noRecord":"此模式成績不計入個人紀錄或世界紀錄。","exited":"已退出對局","earned":"{reason} · 獲得 {amount} 💎","settings":"設定","volume":"音量","language":"語言","sound":"音樂與音效","trail":"拖尾","connecting":"正在連線伺服器…","disconnected":"連線已中斷，請重新加入。","serverFull":"伺服器已滿，請稍後再試。","roomFull":"此房間已滿。","tryAgain":"請稍後重試。","needServer":"請透過執行中的伺服器開啟遊戲，而不是直接開啟本機檔案。","touchControls":"拖曳控制方向 · 質量大於 30 時按住 ⚡ 衝刺","sensitivity":"觸控靈敏度","resetSensitivity":"重設"},"es":{"skip":"Omitir","mode":"Modo de juego","online":"En línea","practice":"Práctica IA","private":"Privada","create":"Crear sala","join":"Unirse","roomCode":"Código de sala (0000001–3333333)","example":"Ej. 0000001","random":"Aleatorio","passOptional":"Contraseña (opcional, 5 dígitos)","passRequired":"Contraseña (5 dígitos)","noPassword":"Déjalo vacío para usar solo el código","enterPassword":"Introduce 5 dígitos","createHint":"Crea una sala oculta. Contraseña opcional.","joinHint":"Confirma el código. Entra directamente si no hay contraseña.","protectedHint":"Esta sala requiere contraseña.","createEnter":"Crear y entrar","confirmCode":"Confirmar código","confirmPass":"Confirmar contraseña y entrar","gems":"Zafiros","best":"Récord personal","world":"Récord mundial","nickname":"Apodo","play":"Jugar","watchAd":"▶ Ver anuncio · +10 💎","adPlaying":"Reproduciendo anuncio…","adLocal":"Los anuncios reales solo están disponibles en CrazyGames.","adUnavailable":"No hay anuncios. Puedes seguir jugando.","adUnlock":"Juega 30 s para desbloquear un anuncio.","adReady":"Mira un anuncio y gana 10 zafiros.","adInProgress":"Recompensa al terminar el anuncio.","adComplete":"Anuncio completado · +10 💎","adFail":"No hay anuncios. Sigue jugando.","soundOn":"🔊 Sonido: sí","soundOff":"🔇 Sonido: no","controls":"Ratón/táctil: mover · Espacio/Shift: acelerar","localInfo":"En línea · Privada","skin":"Aspecto actual","shop":"Tienda de aspectos","color":"Color","cloth":"Trajes","hat":"Sombreros","population":"Jugadores","mass":"Masa","boost":"Acelerar","exit":"Salir de la partida","leaderboard":"Clasificación","minimap":"Minimapa","self":"Tú","others":"Otras células","close":"Cerrar","equipped":"Equipado","equip":"Equipar","buy":"Comprar","insufficient":"No hay suficientes zafiros.","invalidCode":"Introduce un código válido: 0000001–3333333.","invalidPass":"Deja la contraseña vacía o introduce 5 dígitos.","roomExists":"La sala existe. Únete o elige otro código.","notFound":"Sala no encontrada","wrongPass":"Contraseña incorrecta.","eaten":"Comido por {name}","noRecord":"Este modo no cuenta para los récords personal ni mundial.","exited":"Partida abandonada","earned":"{reason} · +{amount} 💎","settings":"Ajustes","volume":"Volumen","language":"Idioma","sound":"Música y efectos","trail":"Estelas","connecting":"Conectando…","disconnected":"Conexión perdida. Vuelve a entrar.","serverFull":"Servidor lleno.","roomFull":"Sala llena.","tryAgain":"Espera e inténtalo de nuevo.","needServer":"Abre el juego desde el servidor.","touchControls":"Arrastra para moverte · Mantén ⚡ con masa superior a 30","sensitivity":"Sensibilidad táctil","resetSensitivity":"Restablecer"},"fr":{"skip":"Passer","mode":"Mode de jeu","online":"En ligne","practice":"Entraînement IA","private":"Privé","create":"Créer une salle","join":"Rejoindre","roomCode":"Code de salle (0000001–3333333)","example":"Ex. 0000001","random":"Aléatoire","passOptional":"Mot de passe (facultatif, 5 chiffres)","passRequired":"Mot de passe (5 chiffres)","noPassword":"Vide : code seul","enterPassword":"Entrez 5 chiffres","createHint":"Salle non répertoriée. Mot de passe facultatif.","joinHint":"Confirmez le code. Accès direct sans mot de passe.","protectedHint":"Cette salle exige un mot de passe.","createEnter":"Créer et entrer","confirmCode":"Confirmer le code","confirmPass":"Confirmer et rejoindre","gems":"Saphirs","best":"Record personnel","world":"Record mondial","nickname":"Pseudo","play":"Jouer","watchAd":"▶ Voir une pub · +10 💎","adPlaying":"Pub en cours…","adLocal":"Vraies pubs disponibles uniquement sur CrazyGames.","adUnavailable":"Pub indisponible. Vous pouvez jouer.","adUnlock":"Jouez 30 s pour débloquer une pub.","adReady":"Une pub rapporte 10 saphirs.","adInProgress":"Récompense à la fin de la pub.","adComplete":"Pub terminée · +10 💎","adFail":"Aucune pub. Continuez à jouer.","soundOn":"🔊 Son : activé","soundOff":"🔇 Son : coupé","controls":"Souris/tactile : déplacement · Espace/Maj : accélérer","localInfo":"En ligne · Privé","skin":"Apparence actuelle","shop":"Boutique de skins","color":"Couleur","cloth":"Tenues","hat":"Chapeaux","population":"Joueurs","mass":"Masse","boost":"Accélération","exit":"Quitter la partie","leaderboard":"Classement","minimap":"Minicarte","self":"Vous","others":"Autres cellules","close":"Fermer","equipped":"Équipé","equip":"Équiper","buy":"Acheter","insufficient":"Saphirs insuffisants.","invalidCode":"Entrez un code valide : 0000001–3333333.","invalidPass":"Mot de passe vide ou exactement 5 chiffres.","roomExists":"Salle existante. Rejoignez-la ou changez de code.","notFound":"Salle introuvable","wrongPass":"Mot de passe incorrect.","eaten":"Dévoré par {name}","noRecord":"Ce mode ne compte pas pour les records personnel et mondial.","exited":"Partie quittée","earned":"{reason} · +{amount} 💎","settings":"Paramètres","volume":"Volume","language":"Langue","sound":"Musique et effets","trail":"Traînées","connecting":"Connexion…","disconnected":"Connexion perdue. Rejoins la partie.","serverFull":"Serveur complet.","roomFull":"Salle complète.","tryAgain":"Réessaie dans un instant.","needServer":"Ouvre le jeu depuis le serveur.","touchControls":"Glisse pour bouger · Maintiens ⚡ au-dessus de 30 de masse","sensitivity":"Sensibilité tactile","resetSensitivity":"Réinitialiser"},"de":{"skip":"Überspringen","mode":"Spielmodus","online":"Online spielen","practice":"KI-Training","private":"Privat","create":"Raum erstellen","join":"Raum beitreten","roomCode":"Raumcode (0000001–3333333)","example":"Z. B. 0000001","random":"Zufällig","passOptional":"Passwort (optional, 5 Ziffern)","passRequired":"Passwort (5 Ziffern)","noPassword":"Leer lassen für Raumcode allein","enterPassword":"5 Ziffern eingeben","createHint":"Privater Raum, Passwort optional.","joinHint":"Code bestätigen. Ohne Passwort direkt beitreten.","protectedHint":"Dieser Raum erfordert ein Passwort.","createEnter":"Erstellen & beitreten","confirmCode":"Raumcode bestätigen","confirmPass":"Passwort bestätigen & beitreten","gems":"Saphire","best":"Persönlicher Rekord","world":"Weltrekord","nickname":"Spielername","play":"Spielen","watchAd":"▶ Werbung ansehen · +10 💎","adPlaying":"Werbung läuft…","adLocal":"Echte Werbung ist nur auf CrazyGames verfügbar.","adUnavailable":"Keine Werbung verfügbar. Weiterspielen möglich.","adUnlock":"30 s spielen, um Werbung freizuschalten.","adReady":"Eine Werbung bringt 10 Saphire.","adInProgress":"Belohnung nach Werbeende.","adComplete":"Werbung beendet · +10 💎","adFail":"Keine Werbung. Spiel weiter.","soundOn":"🔊 Ton: an","soundOff":"🔇 Ton: aus","controls":"Maus/Touch: bewegen · Leertaste/Shift: Schub","localInfo":"Online spielen · Privat","skin":"Aktueller Skin","shop":"Skin-Shop","color":"Farbe","cloth":"Kleidung","hat":"Hüte","population":"Spieler","mass":"Masse","boost":"Schub","exit":"Spiel verlassen","leaderboard":"Rangliste","minimap":"Minikarte","self":"Du","others":"Andere Zellen","close":"Schließen","equipped":"Ausgerüstet","equip":"Ausrüsten","buy":"Kaufen","insufficient":"Nicht genug Saphire.","invalidCode":"Gültiger Code: 0000001–3333333.","invalidPass":"Passwort leer oder genau 5 Ziffern.","roomExists":"Raum existiert. Beitreten oder anderen Code wählen.","notFound":"Raum nicht gefunden","wrongPass":"Falsches Passwort.","eaten":"Gefressen von {name}","noRecord":"Dieser Modus zählt nicht für persönliche oder Weltrekorde.","exited":"Spiel verlassen","earned":"{reason} · +{amount} 💎","settings":"Einstellungen","volume":"Lautstärke","language":"Sprache","sound":"Musik und Soundeffekte","trail":"Spuren","connecting":"Verbinde…","disconnected":"Verbindung verloren. Bitte erneut beitreten.","serverFull":"Server voll.","roomFull":"Raum voll.","tryAgain":"Bitte später erneut versuchen.","needServer":"Öffne das Spiel über den Server.","touchControls":"Ziehen zum Steuern · Bei Masse über 30 ⚡ halten","sensitivity":"Touch-Empfindlichkeit","resetSensitivity":"Zurücksetzen"},"pt":{"skip":"Pular","mode":"Modo de jogo","online":"Jogar online","practice":"Treino IA","private":"Privada","create":"Criar sala","join":"Entrar na sala","roomCode":"Código da sala (0000001–3333333)","example":"Ex. 0000001","random":"Aleatório","passOptional":"Senha (opcional, 5 dígitos)","passRequired":"Senha (5 dígitos)","noPassword":"Vazio para usar só o código","enterPassword":"Digite 5 dígitos","createHint":"Sala não listada. Senha opcional.","joinHint":"Confirme o código. Entre direto se não houver senha.","protectedHint":"Esta sala exige senha.","createEnter":"Criar e entrar","confirmCode":"Confirmar código","confirmPass":"Confirmar senha e entrar","gems":"Safiras","best":"Recorde pessoal","world":"Recorde mundial","nickname":"Apelido","play":"Jogar","watchAd":"▶ Ver anúncio · +10 💎","adPlaying":"Anúncio em reprodução…","adLocal":"Anúncios reais apenas no CrazyGames.","adUnavailable":"Anúncios indisponíveis. Continue jogando.","adUnlock":"Jogue 30 s para liberar um anúncio.","adReady":"Veja um anúncio e ganhe 10 safiras.","adInProgress":"Recompensa ao finalizar o anúncio.","adComplete":"Anúncio concluído · +10 💎","adFail":"Sem anúncios. Continue jogando.","soundOn":"🔊 Som: ligado","soundOff":"🔇 Som: desligado","controls":"Mouse/toque: mover · Espaço/Shift: acelerar","localInfo":"Jogar online · Privada","skin":"Visual atual","shop":"Loja de skins","color":"Cor","cloth":"Roupas","hat":"Chapéus","population":"Jogadores","mass":"Massa","boost":"Acelerar","exit":"Sair da partida","leaderboard":"Classificação","minimap":"Minimapa","self":"Você","others":"Outras células","close":"Fechar","equipped":"Equipado","equip":"Equipar","buy":"Comprar","insufficient":"Safiras insuficientes.","invalidCode":"Código válido: 0000001–3333333.","invalidPass":"Senha vazia ou exatamente 5 dígitos.","roomExists":"Sala já existe. Entre ou use outro código.","notFound":"Sala não encontrada","wrongPass":"Senha incorreta.","eaten":"Engolido por {name}","noRecord":"Este modo não conta para recordes pessoal ou mundial.","exited":"Partida encerrada","earned":"{reason} · +{amount} 💎","settings":"Configurações","volume":"Volume","language":"Idioma","sound":"Música e efeitos","trail":"Rastros","connecting":"Conectando…","disconnected":"Conexão perdida. Entre novamente.","serverFull":"Servidor cheio.","roomFull":"Sala cheia.","tryAgain":"Tente de novo em instantes.","needServer":"Abra o jogo pelo servidor.","touchControls":"Arraste para mover · Segure ⚡ com massa acima de 30","sensitivity":"Sensibilidade ao toque","resetSensitivity":"Redefinir"},"ja":{"skip":"スキップ","mode":"ゲームモード","online":"オンライン","practice":"AI 練習","private":"プライベート","create":"部屋を作る","join":"部屋に参加","roomCode":"ルーム番号 (0000001–3333333)","example":"例：0000001","random":"ランダム","passOptional":"パスワード（任意、5桁）","passRequired":"パスワード（5桁）","noPassword":"空欄なら番号のみ","enterPassword":"5桁のパスワード","createHint":"非公開ルームを作成。パスワードは任意。","joinHint":"番号を確認。パスワードなしならそのまま参加。","protectedHint":"この部屋にはパスワードが必要です。","createEnter":"作成して参加","confirmCode":"番号を確認","confirmPass":"パスワードを確認して参加","gems":"サファイア","best":"自己ベスト","world":"世界記録","nickname":"ニックネーム","play":"プレイ","watchAd":"▶ 広告を見る · +10 💎","adPlaying":"広告再生中…","adLocal":"実際の広告は CrazyGames のみです。","adUnavailable":"広告は利用できません。ゲームは続行できます。","adUnlock":"30秒以上プレイすると広告報酬が解放されます。","adReady":"広告1回でサファイア10個。","adInProgress":"広告終了後に報酬が付与されます。","adComplete":"広告完了 · +10 💎","adFail":"広告がありません。プレイを続けてください。","soundOn":"🔊 サウンド：オン","soundOff":"🔇 サウンド：オフ","controls":"マウス／タッチで移動 · Space／Shiftで加速","localInfo":"オンライン · プライベート","skin":"現在のスキン","shop":"スキンショップ","color":"色","cloth":"衣装","hat":"帽子","population":"人数","mass":"質量","boost":"加速","exit":"対戦を退出","leaderboard":"ランキング","minimap":"ミニマップ","self":"自分","others":"他のセル","close":"閉じる","equipped":"装備中","equip":"装備","buy":"購入","insufficient":"サファイアが足りません。","invalidCode":"有効な番号：0000001–3333333。","invalidPass":"空欄または5桁の数字を入力。","roomExists":"部屋が存在します。参加するか番号を変更。","notFound":"部屋が見つかりません","wrongPass":"パスワードが違います。","eaten":"{name} に吸収されました","noRecord":"このモードは自己ベスト・世界記録に反映されません。","exited":"対戦を退出しました","earned":"{reason} · +{amount} 💎","settings":"設定","volume":"音量","language":"言語","sound":"音楽と効果音","trail":"軌跡","connecting":"接続中…","disconnected":"接続が切れました。もう一度参加してください。","serverFull":"サーバーは満員です。","roomFull":"部屋は満員です。","tryAgain":"少し待ってから再試行してください。","needServer":"サーバーからゲームを開いてください。","touchControls":"ドラッグで移動 · 質量が30を超えたら⚡を長押し","sensitivity":"タッチ感度","resetSensitivity":"リセット"},"ko":{"skip":"건너뛰기","mode":"게임 모드","online":"온라인 플레이","practice":"AI 연습","private":"비공개","create":"방 만들기","join":"방 참가","roomCode":"방 코드 (0000001–3333333)","example":"예: 0000001","random":"랜덤","passOptional":"비밀번호 (선택, 5자리)","passRequired":"비밀번호 (5자리)","noPassword":"비워 두면 방 코드만 사용","enterPassword":"5자리 비밀번호 입력","createHint":"비공개 방을 만듭니다. 비밀번호 선택 가능.","joinHint":"방 코드를 확인하세요. 비밀번호가 없으면 바로 참가합니다.","protectedHint":"이 방은 비밀번호가 필요합니다.","createEnter":"만들고 참가","confirmCode":"방 코드 확인","confirmPass":"비밀번호 확인 후 참가","gems":"사파이어","best":"개인 최고","world":"세계 기록","nickname":"닉네임","play":"플레이","watchAd":"▶ 광고 보기 · +10 💎","adPlaying":"광고 재생 중…","adLocal":"실제 광고는 CrazyGames에서만 가능합니다.","adUnavailable":"광고를 이용할 수 없습니다. 게임은 계속할 수 있습니다.","adUnlock":"30초 이상 플레이하면 광고 보상이 해제됩니다.","adReady":"광고 1회 시 사파이어 10개.","adInProgress":"광고가 끝나면 보상이 지급됩니다.","adComplete":"광고 완료 · +10 💎","adFail":"광고가 없습니다. 계속 플레이하세요.","soundOn":"🔊 사운드: 켜짐","soundOff":"🔇 사운드: 꺼짐","controls":"마우스/터치 이동 · Space/Shift 가속","localInfo":"온라인 플레이 · 비공개","skin":"현재 스킨","shop":"스킨 상점","color":"색상","cloth":"의상","hat":"모자","population":"인원","mass":"질량","boost":"가속","exit":"게임 나가기","leaderboard":"순위표","minimap":"미니맵","self":"나","others":"다른 셀","close":"닫기","equipped":"장착됨","equip":"장착","buy":"구매","insufficient":"사파이어가 부족합니다.","invalidCode":"유효한 코드: 0000001–3333333.","invalidPass":"비우거나 정확히 5자리를 입력하세요.","roomExists":"방이 이미 있습니다. 참가하거나 코드를 변경하세요.","notFound":"방을 찾을 수 없습니다","wrongPass":"비밀번호가 올바르지 않습니다.","eaten":"{name}에게 흡수됨","noRecord":"이 모드는 개인 및 세계 기록에 반영되지 않습니다.","exited":"게임에서 나갔습니다","earned":"{reason} · +{amount} 💎","settings":"설정","volume":"볼륨","language":"언어","sound":"음악 및 효과음","trail":"잔상","connecting":"연결 중…","disconnected":"연결이 끊겼습니다. 다시 참가하세요.","serverFull":"서버가 가득 찼습니다.","roomFull":"방이 가득 찼습니다.","tryAgain":"잠시 후 다시 시도하세요.","needServer":"서버에서 게임을 여세요.","touchControls":"드래그로 이동 · 질량이 30을 넘으면 ⚡ 길게 누르기","sensitivity":"터치 감도","resetSensitivity":"초기화"},"ru":{"skip":"Пропустить","mode":"Режим игры","online":"Онлайн","practice":"Тренировка с ИИ","private":"Приватная","create":"Создать комнату","join":"Войти в комнату","roomCode":"Код комнаты (0000001–3333333)","example":"Напр. 0000001","random":"Случайный","passOptional":"Пароль (необязательно, 5 цифр)","passRequired":"Пароль (5 цифр)","noPassword":"Пусто — только код комнаты","enterPassword":"Введите 5 цифр","createHint":"Скрытая комната. Пароль необязателен.","joinHint":"Подтвердите код. Без пароля вход сразу.","protectedHint":"Требуется пароль.","createEnter":"Создать и войти","confirmCode":"Подтвердить код","confirmPass":"Подтвердить пароль и войти","gems":"Сапфиры","best":"Личный рекорд","world":"Мировой рекорд","nickname":"Псевдоним","play":"Играть","watchAd":"▶ Смотреть рекламу · +10 💎","adPlaying":"Реклама…","adLocal":"Реклама доступна на CrazyGames.","adUnavailable":"Реклама недоступна. Можно играть дальше.","adUnlock":"Сыграйте 30 секунд для рекламы.","adReady":"Реклама даст 10 сапфиров.","adInProgress":"Награда после рекламы.","adComplete":"Реклама завершена · +10 💎","adFail":"Нет рекламы. Продолжайте играть.","soundOn":"🔊 Звук: вкл.","soundOff":"🔇 Звук: выкл.","controls":"Мышь/касание — движение · Space/Shift — ускорение","localInfo":"Онлайн · Приватная","skin":"Текущий облик","shop":"Магазин обликов","color":"Цвет","cloth":"Одежда","hat":"Головные уборы","population":"Игроки","mass":"Масса","boost":"Ускорение","exit":"Выйти из матча","leaderboard":"Таблица лидеров","minimap":"Мини-карта","self":"Вы","others":"Другие клетки","close":"Закрыть","equipped":"Надето","equip":"Надеть","buy":"Купить","insufficient":"Недостаточно сапфиров.","invalidCode":"Введите код: 0000001–3333333.","invalidPass":"Пароль пустой или ровно 5 цифр.","roomExists":"Комната уже существует. Войдите или смените код.","notFound":"Комната не найдена","wrongPass":"Неверный пароль.","eaten":"Съеден игроком {name}","noRecord":"Режим не влияет на личный и мировой рекорды.","exited":"Матч покинут","earned":"{reason} · +{amount} 💎","settings":"Настройки","volume":"Громкость","language":"Язык","sound":"Музыка и звуки","trail":"Следы","connecting":"Подключение…","disconnected":"Соединение потеряно. Войдите снова.","serverFull":"Сервер заполнен.","roomFull":"Комната заполнена.","tryAgain":"Повторите попытку позже.","needServer":"Откройте игру через сервер.","touchControls":"Ведите пальцем для движения · При массе выше 30 удерживайте ⚡","sensitivity":"Чувствительность касания","resetSensitivity":"Сброс"},"ar":{"skip":"تخطّي","mode":"نمط اللعب","online":"العب عبر الإنترنت","practice":"تدريب الذكاء الاصطناعي","private":"خاص","create":"إنشاء غرفة","join":"انضم إلى غرفة","roomCode":"رمز الغرفة (0000001–3333333)","example":"مثال 0000001","random":"عشوائي","passOptional":"كلمة المرور (اختيارية، 5 أرقام)","passRequired":"كلمة المرور (5 أرقام)","noPassword":"اتركه فارغًا لاستخدام الرمز فقط","enterPassword":"أدخل 5 أرقام","createHint":"غرفة غير مدرجة، كلمة المرور اختيارية.","joinHint":"أكد الرمز. ادخل مباشرة دون كلمة مرور.","protectedHint":"تتطلب هذه الغرفة كلمة مرور.","createEnter":"إنشاء ودخول","confirmCode":"تأكيد الرمز","confirmPass":"تأكيد كلمة المرور والانضمام","gems":"ياقوت أزرق","best":"الرقم الشخصي","world":"الرقم العالمي","nickname":"الاسم المستعار","play":"العب","watchAd":"▶ شاهد إعلانًا · +10 💎","adPlaying":"الإعلان قيد التشغيل…","adLocal":"الإعلانات الحقيقية متاحة على CrazyGames فقط.","adUnavailable":"الإعلانات غير متاحة. يمكنك متابعة اللعب.","adUnlock":"العب 30 ثانية لفتح إعلان المكافأة.","adReady":"شاهد إعلانًا لتحصل على 10 ياقوتات.","adInProgress":"تُمنح المكافأة بعد اكتمال الإعلان.","adComplete":"اكتمل الإعلان · +10 💎","adFail":"لا يوجد إعلان. تابع اللعب.","soundOn":"🔊 الصوت: تشغيل","soundOff":"🔇 الصوت: إيقاف","controls":"الماوس/اللمس للحركة · Space/Shift للتسريع","localInfo":"العب عبر الإنترنت · خاص","skin":"المظهر الحالي","shop":"متجر المظاهر","color":"اللون","cloth":"الأزياء","hat":"قبعات","population":"اللاعبون","mass":"الكتلة","boost":"تسريع","exit":"مغادرة المباراة","leaderboard":"لوحة المتصدرين","minimap":"الخريطة المصغرة","self":"أنت","others":"خلايا أخرى","close":"إغلاق","equipped":"مجهز","equip":"تجهيز","buy":"شراء","insufficient":"الياقوت غير كافٍ.","invalidCode":"أدخل رمزًا صالحًا: 0000001–3333333.","invalidPass":"اترك كلمة المرور فارغة أو أدخل 5 أرقام.","roomExists":"الغرفة موجودة. انضم أو اختر رمزًا آخر.","notFound":"الغرفة غير موجودة","wrongPass":"كلمة المرور غير صحيحة.","eaten":"ابتلعك {name}","noRecord":"لا تُحتسب نتائج هذا النمط في السجل الشخصي أو العالمي.","exited":"غادرت المباراة","earned":"{reason} · +{amount} 💎","settings":"الإعدادات","volume":"مستوى الصوت","language":"اللغة","sound":"الموسيقى والمؤثرات","trail":"آثار","connecting":"جارٍ الاتصال…","disconnected":"انقطع الاتصال. انضم مجددًا.","serverFull":"الخادم ممتلئ.","roomFull":"الغرفة ممتلئة.","tryAgain":"انتظر قليلًا ثم حاول مجددًا.","needServer":"افتح اللعبة من الخادم.","touchControls":"اسحب للتحرك · اضغط مطولًا على ⚡ عندما تتجاوز الكتلة 30","sensitivity":"حساسية اللمس","resetSensitivity":"إعادة ضبط"},"hi":{"skip":"छोड़ें","mode":"गेम मोड","online":"ऑनलाइन खेलें","practice":"AI अभ्यास","private":"निजी","create":"कमरा बनाएँ","join":"कमरे में जाएँ","roomCode":"कमरा कोड (0000001–3333333)","example":"जैसे 0000001","random":"रैंडम","passOptional":"पासवर्ड (वैकल्पिक, 5 अंक)","passRequired":"पासवर्ड (5 अंक)","noPassword":"सिर्फ कोड के लिए खाली छोड़ें","enterPassword":"5 अंकों का पासवर्ड","createHint":"निजी कमरा; पासवर्ड वैकल्पिक।","joinHint":"कोड की पुष्टि करें; पासवर्ड न हो तो सीधे जाएँ।","protectedHint":"इस कमरे के लिए पासवर्ड चाहिए।","createEnter":"बनाएँ और जाएँ","confirmCode":"कोड की पुष्टि","confirmPass":"पासवर्ड की पुष्टि कर जाएँ","gems":"नीलम","best":"व्यक्तिगत रिकॉर्ड","world":"विश्व रिकॉर्ड","nickname":"उपनाम","play":"खेलें","watchAd":"▶ विज्ञापन देखें · +10 💎","adPlaying":"विज्ञापन चल रहा है…","adLocal":"वास्तविक विज्ञापन केवल CrazyGames पर उपलब्ध हैं।","adUnavailable":"विज्ञापन उपलब्ध नहीं हैं। खेल जारी रखें।","adUnlock":"पुरस्कार विज्ञापन के लिए 30 सेकंड खेलें।","adReady":"एक विज्ञापन से 10 नीलम पाएँ।","adInProgress":"विज्ञापन पूरा होने पर पुरस्कार मिलेगा।","adComplete":"विज्ञापन पूरा · +10 💎","adFail":"विज्ञापन नहीं है। खेल जारी रखें।","soundOn":"🔊 ध्वनि: चालू","soundOff":"🔇 ध्वनि: बंद","controls":"माउस/टच से चलें · Space/Shift से तेज़","localInfo":"ऑनलाइन खेलें · निजी","skin":"वर्तमान स्किन","shop":"स्किन दुकान","color":"रंग","cloth":"पोशाक","hat":"टोपियाँ","population":"खिलाड़ी","mass":"द्रव्यमान","boost":"बूस्ट","exit":"मैच छोड़ें","leaderboard":"लीडरबोर्ड","minimap":"मिनीमैप","self":"आप","others":"अन्य सेल","close":"बंद करें","equipped":"सुसज्जित","equip":"लगाएँ","buy":"खरीदें","insufficient":"नीलम पर्याप्त नहीं हैं।","invalidCode":"वैध कोड: 0000001–3333333।","invalidPass":"खाली छोड़ें या ठीक 5 अंक डालें।","roomExists":"कमरा मौजूद है। जुड़ें या नया कोड चुनें।","notFound":"कमरा नहीं मिला","wrongPass":"गलत पासवर्ड।","eaten":"{name} ने निगल लिया","noRecord":"यह मोड व्यक्तिगत या विश्व रिकॉर्ड में नहीं गिना जाएगा।","exited":"मैच छोड़ा","earned":"{reason} · +{amount} 💎","settings":"सेटिंग्स","volume":"आवाज़ की मात्रा","language":"भाषा","sound":"संगीत और ध्वनि प्रभाव","trail":"ट्रेल","connecting":"कनेक्ट हो रहा है…","disconnected":"कनेक्शन टूट गया। फिर से जुड़ें।","serverFull":"सर्वर भर गया है।","roomFull":"कमरा भर गया है।","tryAgain":"थोड़ी देर बाद फिर कोशिश करें।","needServer":"गेम सर्वर से खोलें।","touchControls":"चलने के लिए खींचें · द्रव्यमान 30 से अधिक होने पर ⚡ दबाए रखें","sensitivity":"टच संवेदनशीलता","resetSensitivity":"रीसेट"},"id":{"skip":"Lewati","mode":"Mode permainan","online":"Main online","practice":"Latihan AI","private":"Privat","create":"Buat ruang","join":"Gabung ruang","roomCode":"Kode ruang (0000001–3333333)","example":"Cth. 0000001","random":"Acak","passOptional":"Sandi (opsional, 5 digit)","passRequired":"Sandi (5 digit)","noPassword":"Kosongkan untuk masuk dengan kode","enterPassword":"Masukkan 5 digit","createHint":"Ruang tidak terdaftar. Sandi opsional.","joinHint":"Konfirmasi kode. Tanpa sandi langsung masuk.","protectedHint":"Ruang ini memerlukan sandi.","createEnter":"Buat dan masuk","confirmCode":"Konfirmasi kode","confirmPass":"Konfirmasi sandi dan masuk","gems":"Safir","best":"Rekor pribadi","world":"Rekor dunia","nickname":"Nama panggilan","play":"Main","watchAd":"▶ Tonton iklan · +10 💎","adPlaying":"Iklan diputar…","adLocal":"Iklan asli hanya tersedia di CrazyGames.","adUnavailable":"Iklan tidak tersedia. Tetap bisa bermain.","adUnlock":"Main 30 detik untuk membuka iklan.","adReady":"Tonton iklan untuk 10 safir.","adInProgress":"Hadiah diberikan setelah iklan selesai.","adComplete":"Iklan selesai · +10 💎","adFail":"Iklan tidak tersedia. Lanjut bermain.","soundOn":"🔊 Suara: aktif","soundOff":"🔇 Suara: nonaktif","controls":"Mouse/sentuh: bergerak · Space/Shift: boost","localInfo":"Main online · Privat","skin":"Skin saat ini","shop":"Toko skin","color":"Warna","cloth":"Pakaian","hat":"Topi","population":"Pemain","mass":"Massa","boost":"Boost","exit":"Keluar pertandingan","leaderboard":"Papan peringkat","minimap":"Peta mini","self":"Kamu","others":"Sel lain","close":"Tutup","equipped":"Terpasang","equip":"Pasang","buy":"Beli","insufficient":"Safir tidak cukup.","invalidCode":"Kode valid: 0000001–3333333.","invalidPass":"Kosongkan atau masukkan tepat 5 digit.","roomExists":"Ruang sudah ada. Gabung atau ganti kode.","notFound":"Ruang tidak ditemukan","wrongPass":"Sandi salah.","eaten":"Dimakan {name}","noRecord":"Mode ini tidak dihitung dalam rekor pribadi atau dunia.","exited":"Pertandingan ditinggalkan","earned":"{reason} · +{amount} 💎","settings":"Pengaturan","volume":"Volume","language":"Bahasa","sound":"Musik dan efek suara","trail":"Jejak","connecting":"Menghubungkan…","disconnected":"Koneksi terputus. Silakan masuk lagi.","serverFull":"Server penuh.","roomFull":"Ruang penuh.","tryAgain":"Coba lagi sebentar lagi.","needServer":"Buka gim dari server.","touchControls":"Geser untuk bergerak · Tahan ⚡ jika massa di atas 30","sensitivity":"Sensitivitas sentuh","resetSensitivity":"Atur ulang"},"tr":{"skip":"Atla","mode":"Oyun modu","online":"Çevrimiçi oyna","practice":"Yapay zekâ antrenmanı","private":"Özel","create":"Oda oluştur","join":"Odaya katıl","roomCode":"Oda kodu (0000001–3333333)","example":"Örn. 0000001","random":"Rastgele","passOptional":"Şifre (isteğe bağlı, 5 rakam)","passRequired":"Şifre (5 rakam)","noPassword":"Yalnız kod için boş bırak","enterPassword":"5 rakam gir","createHint":"Gizli oda. Şifre isteğe bağlı.","joinHint":"Kodu onayla. Şifre yoksa doğrudan katıl.","protectedHint":"Bu oda şifre gerektiriyor.","createEnter":"Oluştur ve gir","confirmCode":"Oda kodunu onayla","confirmPass":"Şifreyi onayla ve katıl","gems":"Safir","best":"Kişisel rekor","world":"Dünya rekoru","nickname":"Takma ad","play":"Oyna","watchAd":"▶ Reklam izle · +10 💎","adPlaying":"Reklam oynatılıyor…","adLocal":"Gerçek reklamlar yalnızca CrazyGames'te.","adUnavailable":"Reklam yok. Oynamaya devam edebilirsin.","adUnlock":"Ödüllü reklamı açmak için 30 sn oyna.","adReady":"10 safir için reklam izle.","adInProgress":"Reklam bitince ödül verilir.","adComplete":"Reklam tamamlandı · +10 💎","adFail":"Reklam yok. Oynamaya devam et.","soundOn":"🔊 Ses: açık","soundOff":"🔇 Ses: kapalı","controls":"Fare/dokunma: hareket · Space/Shift: hızlan","localInfo":"Çevrimiçi oyna · Özel","skin":"Mevcut görünüm","shop":"Görünüm mağazası","color":"Renk","cloth":"Kıyafet","hat":"Şapkalar","population":"Oyuncular","mass":"Kütle","boost":"Hızlan","exit":"Maçtan çık","leaderboard":"Liderlik tablosu","minimap":"Mini harita","self":"Sen","others":"Diğer hücreler","close":"Kapat","equipped":"Kuşanıldı","equip":"Kuşan","buy":"Satın al","insufficient":"Yetersiz safir.","invalidCode":"Geçerli kod: 0000001–3333333.","invalidPass":"Boş bırak veya 5 rakam gir.","roomExists":"Oda mevcut. Katıl veya başka kod seç.","notFound":"Oda bulunamadı","wrongPass":"Şifre yanlış.","eaten":"{name} tarafından yenildin","noRecord":"Bu mod kişisel ve dünya rekoruna sayılmaz.","exited":"Maçtan çıkıldı","earned":"{reason} · +{amount} 💎","settings":"Ayarlar","volume":"Ses düzeyi","language":"Dil","sound":"Müzik ve ses efektleri","trail":"İzler","connecting":"Bağlanıyor…","disconnected":"Bağlantı kesildi. Yeniden katıl.","serverFull":"Sunucu dolu.","roomFull":"Oda dolu.","tryAgain":"Biraz bekleyip tekrar dene.","needServer":"Oyunu sunucudan aç.","touchControls":"Hareket için sürükle · Kütle 30’u geçince ⚡ tuşunu basılı tut","sensitivity":"Dokunma hassasiyeti","resetSensitivity":"Sıfırla"},"it":{"skip":"Salta","mode":"Modalità di gioco","online":"Gioca online","practice":"Allenamento IA","private":"Privata","create":"Crea stanza","join":"Entra nella stanza","roomCode":"Codice stanza (0000001–3333333)","example":"Es. 0000001","random":"Casuale","passOptional":"Password (facoltativa, 5 cifre)","passRequired":"Password (5 cifre)","noPassword":"Vuoto: solo codice","enterPassword":"Inserisci 5 cifre","createHint":"Stanza non elencata. Password facoltativa.","joinHint":"Conferma il codice. Senza password entra subito.","protectedHint":"Questa stanza richiede una password.","createEnter":"Crea ed entra","confirmCode":"Conferma codice","confirmPass":"Conferma password ed entra","gems":"Zaffiri","best":"Record personale","world":"Record mondiale","nickname":"Nome giocatore","play":"Gioca","watchAd":"▶ Guarda pubblicità · +10 💎","adPlaying":"Pubblicità in corso…","adLocal":"Pubblicità reali solo su CrazyGames.","adUnavailable":"Pubblicità non disponibile. Puoi giocare.","adUnlock":"Gioca 30 s per sbloccare un annuncio.","adReady":"Guarda un annuncio per 10 zaffiri.","adInProgress":"Premio dopo la pubblicità.","adComplete":"Pubblicità completata · +10 💎","adFail":"Nessuna pubblicità. Continua a giocare.","soundOn":"🔊 Audio: on","soundOff":"🔇 Audio: off","controls":"Mouse/touch: muovi · Spazio/Shift: scatto","localInfo":"Gioca online · Privata","skin":"Aspetto attuale","shop":"Negozio skin","color":"Colore","cloth":"Abiti","hat":"Cappelli","population":"Giocatori","mass":"Massa","boost":"Scatto","exit":"Esci dalla partita","leaderboard":"Classifica","minimap":"Minimappa","self":"Tu","others":"Altre cellule","close":"Chiudi","equipped":"Equipaggiato","equip":"Equipaggia","buy":"Compra","insufficient":"Zaffiri insufficienti.","invalidCode":"Codice valido: 0000001–3333333.","invalidPass":"Vuoto oppure esattamente 5 cifre.","roomExists":"Stanza esistente. Entra o cambia codice.","notFound":"Stanza non trovata","wrongPass":"Password errata.","eaten":"Mangiato da {name}","noRecord":"Questa modalità non conta per i record personali o mondiali.","exited":"Partita abbandonata","earned":"{reason} · +{amount} 💎","settings":"Impostazioni","volume":"Volume","language":"Lingua","sound":"Musica ed effetti","trail":"Scie","connecting":"Connessione…","disconnected":"Connessione persa. Rientra nella partita.","serverFull":"Server pieno.","roomFull":"Stanza piena.","tryAgain":"Riprova tra poco.","needServer":"Apri il gioco dal server.","touchControls":"Trascina per muoverti · Tieni premuto ⚡ con massa sopra 30","sensitivity":"Sensibilità al tocco","resetSensitivity":"Ripristina"}};
+      let currentLanguage=Object.hasOwn(LOCALES,stored('glowcell_language'))?stored('glowcell_language'):'en';
+      function t(key,values={}){
+        return (LOCALES[currentLanguage][key]||LOCALES.en[key]||key).replace(/\{([a-zA-Z]+)\}/g,(_,name)=>String(values[name]??''));
+      }
+      function modeKey(mode){return mode==='ai'?'practice':mode;}
+      function updateHudMode(){
+        document.getElementById('hud-mode').textContent=selectedMode==='private'?t('private')+' #'+roomCode:t(modeKey(selectedMode));
+      }
+      function enableTouch(){
+        document.documentElement.classList.add('touch');
+        const tip=document.querySelector('[data-i18n="controls"]');
+        if(tip){tip.dataset.i18n='touchControls';tip.textContent=t('touchControls')}
+      }
+      if(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches)enableTouch();
+      window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')enableTouch()},{capture:true});
+      function applyLanguage(code){
+        if(!Object.hasOwn(LOCALES,code))return;
+        currentLanguage=code;document.documentElement.lang=code;
+        try{localStorage.setItem('glowcell_language',code);}catch(_){}
+        document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
+        document.getElementById('language-select').value=code;
+        if(selectedMode==='private')refreshPrivateRoomStatus();
+        else document.getElementById('play-btn').textContent=t('play');
+        if(inGame)updateHudMode();
+        updateAudioLabels();updateRewardAdButton();renderShop();
+      }
+      let audioVolume=Math.min(100,readNumber('glowcell_audio_volume',60));
+      function masterGain(){return .5*audioVolume/100;}
+      function updateVolumeLabels(){
+        document.getElementById('volume-range').value=String(audioVolume);
+        document.getElementById('volume-value').textContent=audioVolume+'%';
+      }
+      function setVolume(value){
+        audioVolume=Math.max(0,Math.min(100,Math.round(Number(value)||0)));
+        try{localStorage.setItem('glowcell_audio_volume',String(audioVolume));}catch(_){}
+        if(audioCtx&&audioBus&&inGame&&audioEnabled)audioBus.gain.setTargetAtTime(masterGain(),audioCtx.currentTime,.025);
+        updateVolumeLabels();
+      }
+      const defaultSensitivity=150;
+      const sensitivityRange=document.getElementById('sensitivity-range');
+      let touchGain=1;
+      function setTouchSensitivity(value,save=true){
+        const pct=Math.min(250,Math.max(50,Math.round((Number(value)||defaultSensitivity)/5)*5));
+        touchGain=pct/100;
+        sensitivityRange.value=String(pct);
+        sensitivityRange.setAttribute('aria-valuetext',pct+'%');
+        document.getElementById('sensitivity-value').textContent=pct+'%';
+        if(save)try{localStorage.setItem('glowcell_touch_sensitivity',String(pct))}catch(_){}
+      }
+      setTouchSensitivity(readNumber('glowcell_touch_sensitivity',defaultSensitivity),false);
+      sensitivityRange.addEventListener('input',e=>setTouchSensitivity(e.target.value));
+      document.getElementById('sensitivity-reset').addEventListener('click',()=>setTouchSensitivity(defaultSensitivity));
+      let settingsOpen=false;
+      function openSettings(){
+        if(adPending||settingsOpen)return;
+        resetControls();settingsOpen=true;document.getElementById('settings-modal').classList.remove('hidden');
+        updateVolumeLabels();updateAudioLabels();
+        if(inGame&&selectedMode==='ai')sdkGameplay(false);
+      }
+      function closeSettings(){
+        if(!settingsOpen)return;
+        settingsOpen=false;document.getElementById('settings-modal').classList.add('hidden');
+        if(inGame&&selectedMode==='ai')sdkGameplay(true);
+      }
+      // 原创电子循环旋律，使用 Web Audio 实时合成，不依赖外部音频。
+      let audioEnabled=stored('glowcell_audio')!=='off', audioCtx=null, audioBus=null, musicTimer=null, musicStep=0, nextBeat=0;
+      const melody=[69,76,74,72,64,69,71,76,77,76,72,74,71,67,69,null, 72,79,77,76,69,72,74,77,76,74,71,72,67,71,69,null];
+      const bass=[45,41,48,43,45,41,48,43];
+      function updateAudioLabels(){
+        document.getElementById('menu-audio-btn').textContent=audioEnabled?t('soundOn'):t('soundOff');
+        document.getElementById('hud-audio-btn').textContent=audioEnabled?'🔊':'🔇';
+        document.getElementById('hud-audio-btn').setAttribute('aria-pressed',String(audioEnabled));
+        document.getElementById('settings-sound-btn').textContent=audioEnabled?t('soundOn'):t('soundOff');
+      }
+      function unlockAudio(){
+        if(!audioEnabled)return false;
+        try{
+          if(!audioCtx){
+            const Audio=window.AudioContext||window.webkitAudioContext;
+            if(!Audio)return false;
+            audioCtx=new Audio(); audioBus=audioCtx.createGain(); audioBus.gain.value=masterGain(); audioBus.connect(audioCtx.destination);
+          }
+          if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+          return true;
+        }catch(_){return false;}
+      }
+      function tone(note,time,duration,volume,type='sine',endNote=null){
+        if(!audioCtx||!audioBus||!audioEnabled)return;
+        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+        const hz=n=>440*Math.pow(2,(n-69)/12);
+        osc.type=type; osc.frequency.setValueAtTime(hz(note),time);
+        if(endNote!==null)osc.frequency.exponentialRampToValueAtTime(hz(endNote),time+duration);
+        gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(volume,time+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+        osc.connect(gain);gain.connect(audioBus);osc.start(time);osc.stop(time+duration+.02);
+        osc.onended=()=>{osc.disconnect();gain.disconnect();};
+      }
+      function scheduleMusic(){
+        if(!audioCtx||audioCtx.state!=='running'||!audioEnabled||document.hidden)return;
+        const beat=.27;
+        if(nextBeat<audioCtx.currentTime)nextBeat=audioCtx.currentTime+.045;
+        while(nextBeat<audioCtx.currentTime+.16){
+          let note=melody[musicStep%melody.length];
+          if(note!==null)tone(note,nextBeat,.20,.085,'triangle');
+          if(musicStep%4===0){
+            const root=bass[Math.floor(musicStep/4)%bass.length];tone(root,nextBeat,.79,.12,'sine');tone(root+7,nextBeat+.01,.52,.035,'sine');
+          }
+          if(musicStep%4===2)tone(bass[Math.floor(musicStep/4)%bass.length]+12,nextBeat,.18,.055,'triangle');
+          musicStep++;nextBeat+=beat;
+        }
+      }
+      function startMusic(){
+        if(!unlockAudio())return;
+        if(musicTimer!==null)return;
+        audioBus.gain.setTargetAtTime(masterGain(),audioCtx.currentTime,.025);
+        nextBeat=audioCtx.currentTime+.07; musicStep=0;musicTimer=setInterval(scheduleMusic,40);scheduleMusic();
+      }
+      function stopMusic(){
+        if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}
+        if(audioCtx&&audioBus)audioBus.gain.setTargetAtTime(0,audioCtx.currentTime,.025);
+      }
+      function playEatSound(){
+        if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;
+        const t=audioCtx.currentTime;
+        tone(52,t,.14,.17,'sine',84);tone(79,t+.07,.15,.13,'triangle',88);
+      }
+      function toggleAudio(){
+        audioEnabled=!audioEnabled;
+        try{localStorage.setItem('glowcell_audio',audioEnabled?'on':'off');}catch(_){}
+        updateAudioLabels();if(!audioEnabled)stopMusic();else if(inGame)startMusic();
+      }
+      // CrazyGames HTML5 SDK v3：仅在平台可用的会话中显示广告奖励按钮。
+      const REWARDED_GEMS=10, AD_MIN_PLAY_SECONDS=30;
+      let crazySdk=null, adPending=false, adUnavailable=false, sessionPlaySeconds=0;
+      let adEligible=false; // 每次正常完成一局后提供一次机会，不设广告倒计时。
+      function updateRewardAdButton(){
+        const button=document.getElementById('reward-ad-btn');
+        const status=document.getElementById('reward-ad-status');
+        const supported=crazySdk?.environment==='crazygames';
+        const available=supported&&!adUnavailable&&!inGame&&adEligible&&!adPending;
+        button.disabled=!available;
+        button.textContent=adPending?t('adPlaying'):t('watchAd');
+        if(adPending)status.textContent=t('adInProgress');
+        else if(!supported)status.textContent=t('adLocal');
+        else if(adUnavailable)status.textContent=t('adUnavailable');
+        else if(!adEligible)status.textContent=t('adUnlock');
+        else status.textContent=t('adReady');
+        document.getElementById('play-btn').disabled=adPending||networkWaiting;
+      }
+      function sdkGameplay(active){
+        if(!crazySdk||!['local','crazygames'].includes(crazySdk.environment))return;
+        try{Promise.resolve(active?crazySdk.game.gameplayStart():crazySdk.game.gameplayStop()).catch(()=>{});}catch(_){}
+      }
+      async function initializeCrazySdk(){
+        try{
+          if(!window.CrazyGames?.SDK){
+            // 直接打开本地文件仍可正常玩，不下载第三方 SDK。
+            if(!window.location||!['http:','https:'].includes(window.location.protocol))return;
+            await new Promise((resolve,reject)=>{
+              const script=document.createElement('script');
+              script.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';script.async=true;
+              script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+            });
+          }
+          const sdk=window.CrazyGames?.SDK;
+          if(!sdk)return;
+          await sdk.init();
+          if(!['crazygames','local'].includes(sdk.environment))return;
+          crazySdk=sdk;
+          if(sdk.environment==='crazygames'){
+            try{adUnavailable=await sdk.ad.hasAdblock();}catch(_){}
+          }
+          if(inGame)sdkGameplay(true);
+          updateRewardAdButton();
+        }catch(_){crazySdk=null;updateRewardAdButton();}
+      }
+      function requestRewardedAd(){
+        if(inGame||adPending||adUnavailable||crazySdk?.environment!=='crazygames'||!adEligible)return;
+        adEligible=false;adPending=true;updateRewardAdButton();
+        let settled=false,watchdog=null;
+        function finish(success,error){
+          if(settled)return;settled=true;clearTimeout(watchdog);adPending=false;
+          if(success){
+            gems+=REWARDED_GEMS;
+            syncStats();renderShop();showToast(t('adComplete'));
+          }else{
+            if(error?.code==='adsDisabled'||error?.code==='adblock')adUnavailable=true;
+            showToast(t('adFail'));
+          }
+          updateRewardAdButton();
+        }
+        try{
+          watchdog=setTimeout(()=>finish(false,{code:'timeout'}),120000);
+          const request=crazySdk.ad.requestAd('rewarded',{
+            adStarted:()=>{stopMusic();},
+            adFinished:()=>finish(true),
+            adError:error=>finish(false,error)
+          });
+          if(request&&typeof request.catch==='function')request.catch(error=>finish(false,error));
+        }catch(error){finish(false,error);}
+      }
+      let gems = readNumber('glowcell_gems', 100);
+      let bestMass = readNumber('glowcell_online_best', INITIAL_MASS, INITIAL_MASS);
+      let worldRecord=INITIAL_MASS;
+      const SHOP_ITEMS = [
+        // 颜色
+        { id: 'cyber', cat: 'color', name: '赛博蓝', color: '#38bdf8', price: 0 },
+        { id: 'mint',  cat: 'color', name: '薄荷绿', color: '#34d399', price: 40 },
+        { id: 'rose',  cat: 'color', name: '霓虹粉', color: '#f472b6', price: 80 },
+        { id: 'gold',  cat: 'color', name: '耀金',   color: '#fbbf24', price: 120 },
+        { id:'santa_skin', cat:'color', name:'Santa Claus', color:'#f8c49b', price:240 },
+        // 服饰
+        { id: 'none_cloth', cat: 'cloth', name: '无服饰', accent: 'transparent', price: 0 },
+        { id: 'cape_neon',  cat: 'cloth', name: '霓虹披风', accent: '#22d3ee', price: 60 },
+        { id: 'ring_nova',  cat: 'cloth', name: '星环战甲', accent: '#c084fc', price: 100 },
+        { id: 'santa_cloth', cat: 'cloth', name: '圣诞老人服', accent: '#ef4444', price: 50 },
+        { id: 'elf_cloth', cat: 'cloth', name: '圣诞精灵服', accent: '#16a34a', price: 50 },
+        { id:'snow_coat', cat:'cloth', name:'雪人礼服', accent:'#f8fafc', price:160 },
+        { id:'reindeer_coat', cat:'cloth', name:'驯鹿红围巾', accent:'#92400e', price:150 },
+        { id:'gift_coat', cat:'cloth', name:'圣诞礼盒服', accent:'#b91c1c', price:180 },
+        { id:'ginger_coat', cat:'cloth', name:'姜饼人服', accent:'#d97706', price:150 },
+        { id:'frost_coat', cat:'cloth', name:'冰雪毛衣', accent:'#0284c7', price:220 },
+        { id:'astro_coat', cat:'cloth', name:'星际航行服', accent:'#334155', price:140 },
+        // 帽子
+        { id: 'none_hat',   cat: 'hat', name: '无帽子', accent: 'transparent', price: 0 },
+        { id: 'crown_gold', cat: 'hat', name: '王者皇冠', accent: '#facc15', price: 90 },
+        { id: 'visor_rx',   cat: 'hat', name: '赛博墨镜', accent: '#38bdf8', price: 70 },
+        { id: 'santa_hat', cat: 'hat', name: '圣诞帽', accent: '#ef4444', price: 40 },
+        { id: 'elf_hat', cat: 'hat', name: '圣诞精灵帽', accent: '#16a34a', price: 40 },
+        { id:'snow_hat', cat:'hat', name:'雪人礼帽', accent:'#111827', price:160 },
+        { id:'antler_hat', cat:'hat', name:'圣诞鹿角', accent:'#a16207', price:180 },
+        { id:'gift_hat', cat:'hat', name:'礼物蝴蝶结', accent:'#f43f5e', price:170 },
+        { id:'ginger_hat', cat:'hat', name:'姜饼圣诞树', accent:'#15803d', price:150 },
+        { id:'frost_hat', cat:'hat', name:'冰晶王冠', accent:'#a5f3fc', price:230 },
+        { id:'astro_hat', cat:'hat', name:'星际天线', accent:'#a78bfa', price:160 },
+        { id:'classic_trail',cat:'trail',name:'Classic glow',price:0 },
+        { id:'gift_trail',cat:'trail',name:'Christmas gifts',price:100 },
+        { id:'reindeer_trail',cat:'trail',name:'Santa’s reindeer',price:160 }
+      ];
+
+      const SKIN_NAMES={"cyber": ["赛博蓝", "Cyber Blue", "賽博藍"], "mint": ["薄荷绿", "Mint Green", "薄荷綠"], "rose": ["霓虹粉", "Neon Pink", "霓虹粉"], "gold": ["耀金", "Radiant Gold", "耀金"], "none_cloth": ["无服饰", "No outfit", "無服飾"], "cape_neon": ["霓虹披风", "Neon Cape", "霓虹披風"], "ring_nova": ["星环战甲", "Nova Ring Armor", "星環戰甲"], "santa_cloth": ["圣诞老人服", "Santa Suit", "聖誕老人服"], "elf_cloth": ["圣诞精灵服", "Elf Suit", "聖誕精靈服"], "snow_coat": ["雪人礼服", "Snowman Suit", "雪人禮服"], "reindeer_coat": ["驯鹿红围巾", "Reindeer Scarf", "馴鹿紅圍巾"], "gift_coat": ["圣诞礼盒服", "Gift Wrap", "聖誕禮盒服"], "ginger_coat": ["姜饼人服", "Gingerbread Suit", "薑餅人服"], "frost_coat": ["冰雪毛衣", "Frost Sweater", "冰雪毛衣"], "astro_coat": ["星际航行服", "Starfarer Suit", "星際航行服"], "none_hat": ["无帽子", "No hat", "無帽子"], "crown_gold": ["王者皇冠", "Royal Crown", "王者皇冠"], "visor_rx": ["赛博墨镜", "Cyber Visor", "賽博墨鏡"], "santa_hat": ["圣诞帽", "Santa Hat", "聖誕帽"], "elf_hat": ["圣诞精灵帽", "Elf Hat", "聖誕精靈帽"], "snow_hat": ["雪人礼帽", "Snowman Top Hat", "雪人禮帽"], "antler_hat": ["圣诞鹿角", "Reindeer Antlers", "聖誕鹿角"], "gift_hat": ["礼物蝴蝶结", "Gift Bow", "禮物蝴蝶結"], "ginger_hat": ["姜饼圣诞树", "Gingerbread Tree", "薑餅聖誕樹"], "frost_hat": ["冰晶王冠", "Frost Crown", "冰晶王冠"], "astro_hat": ["星际天线", "Starfarer Antenna", "星際天線"]};
+      const CHRISTMAS_NAMES={"en":{"classic_trail":"Classic glow","gift_trail":"Christmas gifts","reindeer_trail":"Santa’s reindeer","santa_skin":"Santa Claus"},"zh-CN":{"classic_trail":"经典光效","gift_trail":"圣诞礼物包裹","reindeer_trail":"圣诞驯鹿","santa_skin":"圣诞老人"},"zh-TW":{"classic_trail":"經典光效","gift_trail":"聖誕禮物包裹","reindeer_trail":"聖誕馴鹿","santa_skin":"聖誕老人"},"es":{"classic_trail":"Brillo clásico","gift_trail":"Regalos navideños","reindeer_trail":"Reno de Papá Noel","santa_skin":"Papá Noel"},"fr":{"classic_trail":"Lueur classique","gift_trail":"Cadeaux de Noël","reindeer_trail":"Renne du Père Noël","santa_skin":"Père Noël"},"de":{"classic_trail":"Klassisches Leuchten","gift_trail":"Weihnachtsgeschenke","reindeer_trail":"Weihnachtsrentier","santa_skin":"Weihnachtsmann"},"pt":{"classic_trail":"Brilho clássico","gift_trail":"Presentes de Natal","reindeer_trail":"Rena do Papai Noel","santa_skin":"Papai Noel"},"ja":{"classic_trail":"クラシック発光","gift_trail":"クリスマスプレゼント","reindeer_trail":"サンタのトナカイ","santa_skin":"サンタクロース"},"ko":{"classic_trail":"기본 빛","gift_trail":"크리스마스 선물","reindeer_trail":"산타의 순록","santa_skin":"산타클로스"},"ru":{"classic_trail":"Классическое сияние","gift_trail":"Рождественские подарки","reindeer_trail":"Олень Санты","santa_skin":"Санта-Клаус"},"ar":{"classic_trail":"توهج كلاسيكي","gift_trail":"هدايا عيد الميلاد","reindeer_trail":"رنة سانتا","santa_skin":"سانتا كلوز"},"hi":{"classic_trail":"क्लासिक चमक","gift_trail":"क्रिसमस उपहार","reindeer_trail":"सांता का रेनडियर","santa_skin":"सांता क्लॉज़"},"id":{"classic_trail":"Cahaya klasik","gift_trail":"Hadiah Natal","reindeer_trail":"Rusa Santa","santa_skin":"Sinterklas"},"tr":{"classic_trail":"Klasik ışıltı","gift_trail":"Noel hediyeleri","reindeer_trail":"Noel Baba’nın ren geyiği","santa_skin":"Noel Baba"},"it":{"classic_trail":"Bagliore classico","gift_trail":"Regali di Natale","reindeer_trail":"Renna di Babbo Natale","santa_skin":"Babbo Natale"}};
+      function skinDisplayName(item){
+        if(CHRISTMAS_NAMES[currentLanguage]?.[item.id])return CHRISTMAS_NAMES[currentLanguage][item.id];
+        const names=SKIN_NAMES[item.id];
+        return names?names[currentLanguage==='zh-CN'?0:currentLanguage==='zh-TW'?2:1]:item.name;
+      }
+      let activeShopCat = 'color';
+      let ownedSkins = loadJSON('glowcell_owned_skins', ['cyber', 'none_cloth', 'none_hat', 'classic_trail']);
+      let equippedMap = loadJSON('glowcell_equipped_map', {
+        color: stored('glowcell_skin') || 'cyber',
+        cloth: 'none_cloth',
+        hat: 'none_hat', trail:'classic_trail'
+      });
+
+      ownedSkins = [...new Set([...(Array.isArray(ownedSkins) ? ownedSkins.filter(id => SHOP_ITEMS.some(item => item.id === id)) : []), 'cyber', 'none_cloth', 'none_hat', 'classic_trail'])];
+      if (!equippedMap || typeof equippedMap !== 'object') equippedMap = {};
+      for (const [cat, fallback] of Object.entries({color:'cyber',cloth:'none_cloth',hat:'none_hat',trail:'classic_trail'})) {
+        if (!SHOP_ITEMS.some(item => item.cat === cat && item.id === equippedMap[cat] && ownedSkins.includes(item.id))) equippedMap[cat] = fallback;
+      }
+      let selectedMode = 'online';
+      let roomCode = '';
+      let privateAction='create';
+      let confirmedJoinCode=null;
+      const PRIVATE_ROOM_MIN=1, PRIVATE_ROOM_MAX=3333333;
+      function validPrivateCode(code){
+        return /^[0-9]{7}$/.test(code)&&Number(code)>=PRIVATE_ROOM_MIN&&Number(code)<=PRIVATE_ROOM_MAX;
+      }
+      function validPrivatePassword(password){return password===''||/^[0-9]{5}$/.test(password);}
+      function refreshPrivateRoomStatus(){
+        const input=document.getElementById('room-code-input');
+        const password=document.getElementById('room-password-input');
+        const status=document.getElementById('private-room-status');
+        const create=privateAction==='create';
+        const confirmed=!create&&confirmedJoinCode===input.value;
+        const createButton=document.getElementById('private-create-btn'),joinButton=document.getElementById('private-join-btn');
+        createButton.classList.toggle('active',create);
+        joinButton.classList.toggle('active',!create);
+        createButton.setAttribute('aria-pressed',String(create));
+        joinButton.setAttribute('aria-pressed',String(!create));
+        document.getElementById('private-password-row').classList.toggle('hidden',!create&&!confirmed);
+        document.getElementById('random-room-btn').classList.toggle('hidden',!create);
+        document.getElementById('room-password-label').textContent=create?t('passOptional'):t('passRequired');
+        password.placeholder=create?t('noPassword'):t('enterPassword');
+        if(create)status.textContent=t('createHint');
+        else if(confirmed)status.textContent=t('protectedHint');
+        else status.textContent=t('joinHint');
+        if(selectedMode==='private')document.getElementById('play-btn').textContent=create?t('createEnter'):confirmed?t('confirmPass'):t('confirmCode');
+      }
+      function setPrivateAction(action){
+        privateAction=action;
+        confirmedJoinCode=null;
+        document.getElementById('room-password-input').value='';
+        refreshPrivateRoomStatus();
+      }
+      let inGame = false;
+      let activeRunMode=null;
+      let runStartMass = INITIAL_MASS;
+      let runStartTime = Date.now();
+      let eatenFood = 0;
+      let eatenCells = 0;
+      let boostHeat=0;
+      // GlowCell 原创冲刺消耗曲线：基础按质量平方根增长，持续冲刺增加最多 60% 消耗。
+      function boostCostPerSecond(mass,heat=0){
+        return Math.max(2.5,.42*Math.sqrt(Math.max(0,mass)))*(1+.60*Math.max(0,Math.min(1,heat)));
+      }
+
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const minimap = document.getElementById('minimap');
+      const mctx = minimap.getContext('2d');
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function showToast(msg,duration=2200) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
+      }
+
+      const nicknameInput = document.getElementById('nickname-input');
+      function randomNickname() {
+        const prefixes = ['Glow','Frost','Nova','Pixel','Moon','Solar','Lime','Aqua','Sky','Swift','Mint','Night','Amber','Blue','Neon','Snow','Star','Ember','Gold','Icy','Ruby','Cloud','Lucky','Plum'];
+        const suffixes = ['Fox','Cat','Wolf','Bear','Owl','Lynx','Pup','Duck','Hawk','Bee','Ray','Cub','Puff','Bun','Bolt','Fin','Orb','Wave','Dust','Gem','Lion','Seal','Blob','Leaf'];
+        const pick = items => items[Math.floor(Math.random() * items.length)];
+        return pick(prefixes) + pick(suffixes) + Math.floor(100 + Math.random() * 900);
+      }
+      // One default per page load. Avoid changing the name during a match or password retry.
+      nicknameInput.value = randomNickname();
+      function playerNickname() {
+        const name = nicknameInput.value.trim() || randomNickname();
+        nicknameInput.value = name;
+        return name;
+      }
+      const me = {
+        name: nicknameInput.value,
+        x: WORLD_SIZE / 2,
+        y: WORLD_SIZE / 2,
+        mass: INITIAL_MASS,
+        vx: 0,
+        vy: 0,
+        boosting: false
+      };
+
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+      let boostKeyHeld = false;
+
+      let foods = [];
+      let bots = [];
+      let roomHumanCount = 1; // 当前仅有本地玩家；联网后由服务端提供真实人数。
+      let nextBotId=0;
+      let roomFillTarget=AI_FILL_MIN;
+
+      function getRadius(mass) {
+        return Math.max(12, Math.sqrt(mass) * 3.6);
+      }
+
+      function movementSpeed(cell) {
+        return Math.max(75, Math.min(240, 230*Math.pow(20/Math.max(20,cell.mass),.19)));
+      }
+      function moveCell(cell, vx, vy, dt) {
+        const oldX=cell.x,oldY=cell.y;
+        cell.x=Math.max(0,Math.min(WORLD_SIZE,cell.x+vx*dt));
+        cell.y=Math.max(0,Math.min(WORLD_SIZE,cell.y+vy*dt));
+        cell.vx=dt>0?(cell.x-oldX)/dt:0; cell.vy=dt>0?(cell.y-oldY)/dt:0;
+      }
+      // 世界坐标中的移动拖尾：采样移动路径，停下后逐渐消失。
+      const TRAIL_LIFETIME=360, TRAIL_INTERVAL=24, TRAIL_MAX=17;
+      function updateTrail(cell,now){
+        cell.trail ||= [];
+        while(cell.trail.length && now-cell.trail[0].time>TRAIL_LIFETIME)cell.trail.shift();
+        const speed=Math.hypot(cell.vx,cell.vy);
+        if(speed<10 || (cell.trail.length && now-cell.trail[cell.trail.length-1].time<TRAIL_INTERVAL))return;
+        const radius=getRadius(cell.mass);
+        const special=(cell===me?equippedMap.trail:cell.appearance?.trail||'classic_trail')!=='classic_trail';
+        const rear=radius*(special?1.04:.77);
+        cell.trail.push({x:cell.x-cell.vx/speed*rear,y:cell.y-cell.vy/speed*rear,time:now,r:radius,boost:!!cell.boosting,angle:Math.atan2(cell.vy,cell.vx)});
+        if(cell.trail.length>TRAIL_MAX)cell.trail.shift();
+      }
+
+      function drawTrailIcon(c,kind,x,y,size,angle,alpha,now,variant=0){
+        c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=Math.max(0,Math.min(1,alpha));
+        if(kind==='gift_trail'){
+          c.rotate(Math.sin(now*.008+variant)*.16);
+          const palette=[['#dc2626','#facc15'],['#16a34a','#fef3c7'],['#2563eb','#fda4af']];
+          const [box,ribbon]=palette[variant%palette.length];
+          c.fillStyle=box;c.beginPath();c.roundRect(-.43,-.22,.86,.65,.075);c.fill();
+          c.fillStyle=ribbon;c.fillRect(-.075,-.25,.15,.68);c.fillRect(-.43,.02,.86,.10);
+          c.fillStyle=box;c.fillRect(-.5,-.33,1,.16);c.fillStyle=ribbon;c.fillRect(-.075,-.33,.15,.16);
+          c.strokeStyle=ribbon;c.lineWidth=.09;c.beginPath();c.moveTo(0,-.34);c.bezierCurveTo(-.52,-.91,-.52,-.22,0,-.34);c.bezierCurveTo(.52,-.91,.52,-.22,0,-.34);c.stroke();
+        }else{
+          // Original little running reindeer; only mirror left/right, no upside-down sprite.
+          if(Math.cos(angle)<0)c.scale(-1,1);
+          const gait=Math.sin(now*.018+variant*1.8)*.22;
+          c.strokeStyle='#a16239';c.lineWidth=.10;c.lineCap='round';
+          for(const [lx,dir] of [[-.31,1],[-.10,-1],[.15,1],[.32,-1]]){
+            c.beginPath();c.moveTo(lx,.15);c.lineTo(lx+dir*gait,.46);c.stroke();
+          }
+          c.fillStyle='#b77945';c.beginPath();c.ellipse(-.12,.06,.43,.25,0,0,Math.PI*2);c.fill();
+          c.beginPath();c.ellipse(.34,-.13,.17,.31,-.3,0,Math.PI*2);c.fill();
+          c.beginPath();c.ellipse(.49,-.37,.25,.17,.15,0,Math.PI*2);c.fill();
+          polygon(c,[[.36,-.42],[.16,-.61],[.19,-.39]],'#9a6035');
+          c.strokeStyle='#fde68a';c.lineWidth=.065;
+          for(const ax of [.35,.48]){c.beginPath();c.moveTo(ax,-.46);c.lineTo(ax-.05,-.76);c.lineTo(ax-.19,-.9);c.moveTo(ax-.05,-.76);c.lineTo(ax+.10,-.84);c.stroke();}
+          circle(c,.57,-.40,.037,'#111827');circle(c,.72,-.31,.083,'#ef4444');
+          c.fillStyle='#fef3c7';c.beginPath();c.ellipse(-.49,-.01,.15,.08,-.65,0,Math.PI*2);c.fill();
+          c.fillStyle='#b91c1c';c.fillRect(.20,-.11,.30,.095);circle(c,.39,-.045,.05,'#facc15');
+        }
+        c.restore();
+      }
+      function drawTrail(c,cell,offsetX,offsetY,now){
+        const trail=cell.trail;
+        if(!trail||trail.length<2)return;
+        const radius=getRadius(cell.mass);
+        if(cell.x+offsetX<-radius-400||cell.x+offsetX>canvas.width+radius+400||cell.y+offsetY<-radius-400||cell.y+offsetY>canvas.height+radius+400)return;
+        const color=cell===me?getAppearance().color:cell.color;
+        const style=cell===me?equippedMap.trail:cell.appearance?.trail||'classic_trail';
+        if(style!=='classic_trail'){
+          // Sample up to three icons in the original short movement trail.
+          const count=3;
+          for(let n=count-1;n>=0;n--){
+            const targetTime=now-55-n*100;
+            let pt=trail[0];
+            for(const candidate of trail){if(Math.abs(candidate.time-targetTime)<Math.abs(pt.time-targetTime))pt=candidate;}
+            if(Math.abs(pt.time-targetTime)>54)continue;
+            const fade=Math.max(0,1-(now-pt.time)/TRAIL_LIFETIME);
+            const size=Math.max(15,Math.min(38,pt.r*.82))*(.72+.28*fade);
+            const gap=Math.min(18,pt.r*.22)*n;
+            drawTrailIcon(c,style,pt.x+offsetX-Math.cos(pt.angle)*gap,pt.y+offsetY-Math.sin(pt.angle)*gap,size,pt.angle,fade*.95,now,n);
+          }
+          return;
+        }
+        c.save();c.lineCap='round';c.lineJoin='round';
+        for(let i=1;i<trail.length;i++){
+          const a=trail[i-1],b=trail[i];
+          const fade=Math.max(0,1-(now-b.time)/TRAIL_LIFETIME);
+          if(fade<=0)continue;
+          // 边缘柔和的彩色光带，冲刺时更亮、更宽。
+          const width=Math.max(6,Math.min(110,b.r*1.35))*(.35+.65*fade)*(b.boost?1.12:1);
+          c.beginPath();c.moveTo(a.x+offsetX,a.y+offsetY);c.lineTo(b.x+offsetX,b.y+offsetY);
+          c.strokeStyle=color;c.globalAlpha=fade*(b.boost?.27:.17);c.lineWidth=width*1.25;c.stroke();
+          c.globalAlpha=fade*(b.boost?.90:.64);c.lineWidth=width;c.stroke();
+          c.globalAlpha=fade*.38;c.strokeStyle='#fff';c.lineWidth=Math.max(2,width*.34);c.stroke();
+        }
+        c.restore();
+      }
+      function decideBot(bot, cells){
+        const sense=520+getRadius(bot.mass)*1.25;
+        let escapeX=0,escapeY=0,threatWeight=0, prey=null,preyScore=0, imminentThreat=false;
+        bot.boostWanted=false;
+        for(const other of cells){
+          if(other===bot)continue;
+          const dx=other.x-bot.x,dy=other.y-bot.y,d=Math.max(1,Math.hypot(dx,dy));
+          const gap=d-getRadius(bot.mass)-getRadius(other.mass);
+          if(gap>sense)continue;
+          if(other.mass>bot.mass*1.04){
+            const w=Math.max(0,1-gap/(sense*.75))*Math.min(3,Math.sqrt(other.mass/bot.mass));
+            escapeX-=dx/d*w;escapeY-=dy/d*w;threatWeight+=w;
+            if(gap<85||(gap<230&&movingToward(other,bot)))imminentThreat=true;
+          } else if(bot.mass>other.mass*1.12){
+            const score=(.6+Math.min(1.3,other.mass/bot.mass*2.5))/(1+Math.max(0,gap)/190);
+            if(score>preyScore){preyScore=score;prey=other;}
+          }
+        }
+        const margin=170+Math.min(90,getRadius(bot.mass)*.4);
+        const edgeX=(Math.max(0,margin-bot.x)-Math.max(0,bot.x-WORLD_SIZE+margin))/margin;
+        const edgeY=(Math.max(0,margin-bot.y)-Math.max(0,bot.y-WORLD_SIZE+margin))/margin;
+        let dx,dy;
+        if(threatWeight>.50){
+          dx=escapeX+edgeX*2.3;dy=escapeY+edgeY*2.3;
+          if(Math.hypot(dx,dy)<.03){dx=-Math.sin(bot.angle);dy=Math.cos(bot.angle);}
+          bot.intent='flee';bot.target=null;bot.boostWanted=imminentThreat;
+        }else if(prey&&preyScore>.42){
+          const lead=Math.min(.60,Math.hypot(prey.x-bot.x,prey.y-bot.y)/Math.max(1,movementSpeed(bot))*.30);
+          dx=prey.x+prey.vx*lead-bot.x;dy=prey.y+prey.vy*lead-bot.y;
+          bot.intent='chase';bot.target=prey;
+          const gap=Math.hypot(prey.x-bot.x,prey.y-bot.y)-getRadius(bot.mass)-getRadius(prey.mass);
+          bot.boostWanted=gap<200&&gap>-getRadius(prey.mass)*.85;
+        }else{
+          let nearest=null, best=Infinity;
+          for(const food of foods){
+            const d=(food.x-bot.x)**2+(food.y-bot.y)**2;
+            if(d<best){best=d;nearest=food;}
+          }
+          if(nearest&&best<sense*sense*1.6){dx=nearest.x-bot.x;dy=nearest.y-bot.y;bot.intent='forage';}
+          else{const a=bot.angle+(Math.random()-.5)*1.7;dx=Math.cos(a);dy=Math.sin(a);bot.intent='wander';}
+          bot.target=null;
+        }
+        const len=Math.hypot(dx,dy)||1;
+        const steerX=dx/len+(bot.intent==='flee'?0:edgeX*.9);
+        const steerY=dy/len+(bot.intent==='flee'?0:edgeY*.9);
+        bot.desiredAngle=Math.atan2(steerY,steerX);
+      }
+      function addMass(cell,amount){
+        if(cell===me)cell.mass+=amount;
+        else cell.pendingMass=(cell.pendingMass||0)+amount;
+      }
+      // AI has the same unrestricted sprint availability as the player.
+      // It chooses when to use sprint, without a cooldown or burst timer.
+      function updateBotSprint(bot){
+        return bot.mass>30&&bot.boostWanted&&(bot.intent==='flee'||bot.intent==='chase');
+      }
+      function updateBots(dt){
+        const cells=inGame?[...bots,me]:bots;
+        for(const bot of bots){
+          // AI 实际质量逐帧增长，半径与吞噬判定保持一致。
+          if(bot.pendingMass>0){
+            const gain=Math.min(bot.pendingMass,Math.max(.5,bot.pendingMass*2.5)*dt);
+            bot.pendingMass-=gain;bot.mass+=gain;
+            if(bot.pendingMass<.02){bot.mass+=bot.pendingMass;bot.pendingMass=0;}
+          }
+          bot.turnTimer-=dt;
+          if(bot.turnTimer<=0){decideBot(bot,cells);bot.turnTimer=.11+Math.random()*.18;}
+          const delta=Math.atan2(Math.sin(bot.desiredAngle-bot.angle),Math.cos(bot.desiredAngle-bot.angle));
+          bot.angle+=Math.max(-7*dt,Math.min(7*dt,delta));
+          const requested=updateBotSprint(bot);
+          const speed=movementSpeed(bot)*(requested?1.7:bot.intent==='flee'?1.07:bot.intent==='chase'?1.01:.90);
+          moveCell(bot,Math.cos(bot.angle)*speed,Math.sin(bot.angle)*speed,dt);
+          bot.boosting=requested&&Math.hypot(bot.vx,bot.vy)>10;
+          if(bot.boosting){
+            bot.boostHeat=Math.min(1,(bot.boostHeat||0)+dt/2.5);
+            bot.mass=Math.max(30,bot.mass-boostCostPerSecond(bot.mass,bot.boostHeat)*dt);
+          }else bot.boostHeat=Math.max(0,(bot.boostHeat||0)-dt/1.7);
+        }
+      }
+      function movingToward(from,to){
+        const d=Math.hypot(to.x-from.x,to.y-from.y),v=Math.hypot(from.vx,from.vy);
+        if(d<1||v<12)return false;
+        return ((to.x-from.x)*from.vx+(to.y-from.y)*from.vy)/(d*v)>.48;
+      }
+      function expressionFor(cell,cells){
+        let chasing=false, frightened=false;
+        for(const other of cells){
+          if(other===cell)continue;
+          const gap=Math.hypot(other.x-cell.x,other.y-cell.y)-getRadius(cell.mass)-getRadius(other.mass);
+          if(other.mass>cell.mass*1.04 && gap<330 && ((other.intent==='chase'&&other.target===cell)||movingToward(other,cell)||gap<24)){frightened=true;break;}
+          if(cell.mass>other.mass*1.04 && gap<310 && ((cell.intent==='chase'&&cell.target===other)||movingToward(cell,other)))chasing=true;
+        }
+        return frightened||cell.intent==='flee'?'scared':chasing?'chase':'happy';
+      }
+      function renderMinimap(){
+        const w=minimap.width,h=minimap.height;
+        mctx.clearRect(0,0,w,h);mctx.fillStyle='#071222';mctx.fillRect(0,0,w,h);
+        mctx.strokeStyle='#1b3044';mctx.lineWidth=.7;
+        for(let i=1;i<4;i++){mctx.beginPath();mctx.moveTo(w*i/4,0);mctx.lineTo(w*i/4,h);mctx.stroke();mctx.beginPath();mctx.moveTo(0,h*i/4);mctx.lineTo(w,h*i/4);mctx.stroke();}
+        mctx.strokeStyle='#ffffff40';mctx.strokeRect((me.x-canvas.width/2)*w/WORLD_SIZE,(me.y-canvas.height/2)*h/WORLD_SIZE,canvas.width*w/WORLD_SIZE,canvas.height*h/WORLD_SIZE);
+        // 所有位置标记的外径都是 6 像素，和球体质量无关。
+        const dotRadius=3;
+        for(const bot of bots){
+          circle(mctx,Math.max(dotRadius,Math.min(w-dotRadius,bot.x*w/WORLD_SIZE)),Math.max(dotRadius,Math.min(h-dotRadius,bot.y*h/WORLD_SIZE)),dotRadius,'#fff');
+        }
+        const px=Math.max(dotRadius,Math.min(w-dotRadius,me.x*w/WORLD_SIZE));
+        const py=Math.max(dotRadius,Math.min(h-dotRadius,me.y*h/WORLD_SIZE));
+        // 自己用同外径空心圆+中心点区分，所有点仍保持白色。
+        circle(mctx,px,py,dotRadius,'#fff');
+        circle(mctx,px,py,1.9,'#071222');
+        circle(mctx,px,py,.8,'#fff');
+        document.getElementById('map-population').textContent=(roomHumanCount+bots.length)+'/'+MAX_ENTITIES;
+      }
+      // 计算小圆真正被覆盖的面积比例（不是中心距离百分比）。
+      function overlapFraction(bigR, smallR, d) {
+        if (d >= bigR + smallR) return 0;
+        if (d <= bigR - smallR) return 1;
+        const clamp = v=>Math.min(1,Math.max(-1,v));
+        const a=Math.acos(clamp((d*d+smallR*smallR-bigR*bigR)/(2*d*smallR)));
+        const b=Math.acos(clamp((d*d+bigR*bigR-smallR*smallR)/(2*d*bigR)));
+        const lens = smallR*smallR*a + bigR*bigR*b - .5*Math.sqrt(Math.max(0,(-d+smallR+bigR)*(d+smallR-bigR)*(d-smallR+bigR)*(d+smallR+bigR)));
+        return Math.min(1,Math.max(0,lens/(Math.PI*smallR*smallR)));
+      }
+      function canEat(big, small) {
+        if (big.mass <= small.mass) return false;
+        return overlapFraction(getRadius(big.mass), getRadius(small.mass), Math.hypot(big.x-small.x,big.y-small.y)) >= .60 - 1e-10;
+      }
+      function respawnBot(bot) {
+        bot.mass=INITIAL_MASS; bot.pendingMass=0; bot.isTitan=false; bot.trail=[]; bot.vx=0;bot.vy=0;bot.turnTimer=0;bot.intent='wander';bot.target=null;
+        bot.boostWanted=false;bot.boosting=false;bot.boostHeat=0;
+        for(let i=0;i<30;i++){
+          bot.x=100+Math.random()*(WORLD_SIZE-200); bot.y=100+Math.random()*(WORLD_SIZE-200);
+          if ([me,...bots].every(other=>other===bot||Math.hypot(other.x-bot.x,other.y-bot.y)>getRadius(other.mass)+100)) break;
+        }
+      }
+      function resolveEating() {
+        const cells=[me,...bots].sort((a,b)=>b.mass-a.mass);
+        const consumed=new Set();
+        for(const big of cells){
+          if(consumed.has(big)) continue;
+          for(const small of cells){
+            if(big===small||consumed.has(small)||!canEat(big,small)) continue;
+            consumed.add(small);
+            addMass(big,small.mass*.45);
+            if(big===me){eatenCells++;playEatSound();}
+            if(small===me){
+              endGame(t('eaten',{name:big.name})); return;
+            }
+          }
+        }
+        consumed.forEach(respawnBot);
+      }
+      function spawnFood() {
+        const palette = ['#38bdf8', '#a855f7', '#ec4899', '#34d399', '#fbbf24'];
+        return {
+          x: Math.random() * WORLD_SIZE,
+          y: Math.random() * WORLD_SIZE,
+          mass: 2 + Math.random() * 2,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        };
+      }
+
+      function chooseFillTarget(){
+        return AI_FILL_MIN+Math.floor(Math.random()*(AI_FILL_MAX-AI_FILL_MIN+1));
+      }
+      function desiredBotCount(mode,humanCount,previousHumans=roomHumanCount,currentBots=bots.length){
+        if(mode==='private')return 0;
+        // 真人不足 30 才补位，房间目标在开局随机一次。
+        if(humanCount<AI_FILL_THRESHOLD)return Math.max(0,roomFillTarget-humanCount);
+        // 真人达到 30 后不再新增 AI；每名新真人替换一个现有 AI。
+        const joins=Math.max(0,humanCount-previousHumans);
+        return Math.max(0,Math.min(currentBots-joins,MAX_ENTITIES-humanCount));
+      }
+      function makeBot(massIndex,spawnNearLevel=false){
+        const id=nextBotId++;
+        const names=['TitanX','NovaKing','ApexBot','Orbit','Pulse','Vortex','Echo','Flux','Drifter','Zen'];
+        const isTitan=massIndex<5&&!spawnNearLevel;
+        const baseMass=spawnNearLevel?INITIAL_MASS:(AI_START_MASSES[massIndex]||INITIAL_MASS);
+        const mass=Math.max(INITIAL_MASS,Math.round(baseMass*(.90+Math.random()*.20)));
+        const bot={
+          name:names[id%names.length]+(id>=names.length?id:''),
+          x:Math.random()*WORLD_SIZE,y:Math.random()*WORLD_SIZE,mass,pendingMass:0,
+          vx:0,vy:0,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*.15,
+          desiredAngle:Math.random()*Math.PI*2,intent:'wander',target:null,isTitan,
+          boostWanted:false,boosting:false,boostHeat:0,
+          color:isTitan?'#f43f5e':SHOP_ITEMS[id%4].color
+        };
+        // 不在本地玩家身边突然生成大球。
+        if(Math.hypot(bot.x-me.x,bot.y-me.y)<350||(!spawnNearLevel&&Math.hypot(bot.x-WORLD_SIZE/2,bot.y-WORLD_SIZE/2)<350)){
+          bot.x=bot.x<WORLD_SIZE/2?500:WORLD_SIZE-500;
+        }
+        return bot;
+      }
+      // 人数变更规则：只移除机器人，永不踢掉真人。
+      // 联网版须由服务器在玩家加入、离开时调用这套人数规则。
+      function syncRoomPopulation(humanCount,mode=selectedMode,initial=false){
+        if(!Number.isInteger(humanCount)||humanCount<1||humanCount>MAX_ENTITIES)return false;
+        const wanted=desiredBotCount(mode,humanCount,roomHumanCount,bots.length);
+        roomHumanCount=humanCount;
+        while(bots.length>wanted){
+          // 优先移除离玩家最远的 AI，避免附近追逐突然中断。
+          let farthest=0;
+          for(let i=1;i<bots.length;i++){
+            if(Math.hypot(bots[i].x-me.x,bots[i].y-me.y)>Math.hypot(bots[farthest].x-me.x,bots[farthest].y-me.y))farthest=i;
+          }
+          const removed=bots.splice(farthest,1)[0];
+          for(const bot of bots){if(bot.target===removed){bot.target=null;bot.turnTimer=0;}}
+        }
+        while(bots.length<wanted){
+          const i=bots.length;
+          // 保留前五名的质量梯度，其余位置覆盖完整质量区间，仍有很多小球。
+          const massIndex=i<5?i:Math.round(5+(i-5)*(AI_START_MASSES.length-6)/Math.max(1,wanted-6));
+          bots.push(makeBot(massIndex,!initial));
+        }
+        return true;
+      }
+      function initWorld(mode='online'){
+        foods=[];
+        for(let i=0;i<FOOD_COUNT;i++)foods.push(spawnFood());
+        bots=[];nextBotId=0;
+        roomFillTarget=chooseFillTarget();
+        roomHumanCount=1;
+        syncRoomPopulation(1,mode,true);
+      }
+      initWorld();
+
+      let savedState=null;
+      function syncStats() {
+        const fingerprint=JSON.stringify([gems,bestMass,ownedSkins,equippedMap]);
+        if(fingerprint!==savedState)try {
+          savedState=fingerprint;
+          localStorage.setItem('glowcell_gems', String(gems));
+          localStorage.setItem('glowcell_online_best', String(bestMass));
+          localStorage.setItem('glowcell_owned_skins', JSON.stringify(ownedSkins));
+          localStorage.setItem('glowcell_equipped_map', JSON.stringify(equippedMap));
+          localStorage.setItem('glowcell_skin', equippedMap.color);
+        } catch (_) {}
+
+        document.getElementById('current-skin-gems').textContent = gems;
+        document.getElementById('stat-gems').textContent = gems;
+        document.getElementById('stat-best').textContent = bestMass;
+        document.getElementById('stat-world').textContent = worldRecord;
+        document.getElementById('shop-gems').textContent = gems;
+        document.getElementById('hud-shop-gems').textContent = gems;
+        document.getElementById('hud-gems').textContent = gems;
+        document.getElementById('hud-mass').textContent = Math.floor(me.mass);
+      }
+
+      function circle(c, x, y, radius, fill) {
+        c.fillStyle = fill; c.beginPath(); c.arc(x,y,radius,0,Math.PI*2); c.fill();
+      }
+      function polygon(c, points, fill) {
+        c.fillStyle=fill; c.beginPath(); c.moveTo(...points[0]); for (const p of points.slice(1)) c.lineTo(...p); c.closePath(); c.fill();
+      }
+      function drawCell(c, x, y, r, appearance, now, phase = 0, expression = "happy") {
+        c.save(); c.translate(x,y); c.scale(r,r);
+        const color = appearance.color || '#38bdf8';
+        const cloth = appearance.cloth || 'none_cloth';
+        const hat = appearance.hat || 'none_hat';
+        const santa=appearance.santa;
+        // 不透明球体让较大的球真正覆盖较小的球。
+        circle(c,0,0,1,color);
+        c.save(); c.beginPath(); c.arc(0,0,1,0,Math.PI*2); c.clip();
+        // 衣服仅绘制在 y >= 0.42 的下半部分，保留眼和嘴。
+        if (cloth !== 'none_cloth') {
+          c.save(); c.beginPath(); c.rect(-1,.43,2,.57); c.clip();
+          const suitColors = {cape_neon:'#0891b2',ring_nova:'#7e22ce',santa_cloth:'#dc2626',elf_cloth:'#15803d',snow_coat:'#e2e8f0',reindeer_coat:'#92400e',gift_coat:'#b91c1c',ginger_coat:'#b96b30',frost_coat:'#0369a1',astro_coat:'#334155'};
+          c.fillStyle=suitColors[cloth] || '#0e7490'; c.fillRect(-1,.43,2,.57);
+          if (cloth === 'santa_cloth') {
+            c.fillStyle='#fff'; c.fillRect(-1,.43,2,.11); c.fillRect(-.08,.5,.16,.5);
+            c.fillStyle='#24252d'; c.fillRect(-1,.74,2,.15);
+            c.strokeStyle='#facc15'; c.lineWidth=.055; c.strokeRect(-.14,.745,.28,.14);
+          } else if (cloth === 'elf_cloth') {
+            polygon(c,[[-.9,.43],[-.45,.65],[0,.43],[.45,.65],[.9,.43]],'#f43f5e');
+            circle(c,0,.74,.075,'#facc15'); circle(c,0,.94,.075,'#facc15');
+          } else if (cloth === 'cape_neon') {
+            polygon(c,[[-1,.43],[-.25,.57],[0,1],[.25,.57],[1,.43],[1,1],[-1,1]],'#164e63');
+            c.strokeStyle='#67e8f9'; c.lineWidth=.06; c.beginPath(); c.moveTo(-.65,.43); c.lineTo(0,.83); c.lineTo(.65,.43); c.stroke();
+          } else if (cloth === 'ring_nova') {
+            c.strokeStyle='#d8b4fe'; c.lineWidth=.075; c.beginPath(); c.moveTo(-.9,.49); c.lineTo(-.35,.86); c.lineTo(.35,.86); c.lineTo(.9,.49); c.stroke();
+            circle(c,0,.69,.10,'#e9d5ff');
+          } else if(cloth==='snow_coat'){
+            c.fillStyle='#101827';c.fillRect(-1,.44,2,.10);c.fillRect(-.09,.54,.18,.46);
+            polygon(c,[[-.42,.49],[0,.61],[-.42,.70]],'#ef4444');polygon(c,[[.42,.49],[0,.61],[.42,.70]],'#ef4444');circle(c,0,.61,.08,'#fca5a5');
+            circle(c,0,.83,.06,'#facc15');
+          } else if(cloth==='reindeer_coat'){
+            c.fillStyle='#dc2626';c.fillRect(-1,.43,2,.18);c.fillRect(.25,.43,.20,.54);
+            c.fillStyle='#fef3c7';for(let i=-.8;i<.9;i+=.24)c.fillRect(i,.48,.085,.08);
+            c.fillStyle='#fef3c7';c.fillRect(.25,.88,.20,.045);
+          } else if(cloth==='gift_coat'){
+            c.fillStyle='#facc15';c.fillRect(-.10,.43,.20,.57);c.fillRect(-1,.68,2,.11);
+            c.strokeStyle='#fecaca';c.lineWidth=.035;for(let i=-1;i<1;i+=.28){c.beginPath();c.moveTo(i,.43);c.lineTo(i+.27,1);c.stroke();}
+            circle(c,0,.65,.095,'#fef3c7');
+          } else if(cloth==='ginger_coat'){
+            c.strokeStyle='#fff7ed';c.lineWidth=.06;c.beginPath();c.moveTo(-.95,.50);
+            for(let i=-.9;i<.90;i+=.18)c.lineTo(i,.52+(Math.round((i+.9)/.18)%2)*.075);c.stroke();
+            circle(c,0,.72,.08,'#ef4444');circle(c,0,.90,.08,'#4ade80');
+          } else if(cloth==='frost_coat'){
+            c.fillStyle='#e0f2fe';c.fillRect(-1,.44,2,.075);c.fillRect(-1,.94,2,.055);
+            c.strokeStyle='#a5f3fc';c.lineWidth=.045;for(const sx of [-.45,0,.45]){for(let i=0;i<3;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(sx-Math.cos(a)*.14,.72-Math.sin(a)*.14);c.lineTo(sx+Math.cos(a)*.14,.72+Math.sin(a)*.14);c.stroke();}}
+          } else if(cloth==='astro_coat'){
+            c.fillStyle='#94a3b8';c.fillRect(-1,.45,2,.075);c.strokeStyle='#22d3ee';c.lineWidth=.045;
+            c.strokeRect(-.36,.56,.72,.25);c.fillStyle='#0f172a';c.fillRect(-.28,.61,.56,.14);
+            circle(c,-.16,.68,.055,'#4ade80');circle(c,0,.68,.055,'#facc15');circle(c,.16,.68,.055,'#38bdf8');
+          }
+          c.restore();
+        }
+        c.restore();
+        if(santa){
+          c.save();c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.clip();
+          // Beard sits below the mouth; cheeks remain away from the eyes.
+          c.fillStyle='#fff7ed';c.beginPath();c.moveTo(-.60,.31);
+          c.quadraticCurveTo(-.39,.45,-.24,.39);c.quadraticCurveTo(0,.45,.24,.39);c.quadraticCurveTo(.39,.45,.60,.31);
+          c.quadraticCurveTo(.52,.50,.35,.53);c.quadraticCurveTo(.18,.64,0,.60);c.quadraticCurveTo(-.18,.64,-.35,.53);c.quadraticCurveTo(-.52,.50,-.60,.31);c.fill();
+          circle(c,-.61,.12,.10,'#ed9291');circle(c,.61,.12,.10,'#ed9291');c.restore();
+        }
+        // 表情根据追逐状态改变，仍保持自然眨眼。
+        const scared=expression==='scared', chase=expression==='chase';
+        const blinkT=(now/1000+phase)%3.7;
+        const openness=blinkT<.18? Math.max(.06,Math.abs(blinkT-.09)/.09):1;
+        for(const ex of [-.31,.31]){
+          const eyeH=scared?.30:chase?.205:.27;
+          c.fillStyle='#fff';c.beginPath();c.ellipse(ex,-.15,.22,eyeH*openness,0,0,Math.PI*2);c.fill();
+          if(openness>.14){
+            const pupil=scared?.075:.105;
+            c.fillStyle='#111827';c.beginPath();c.ellipse(ex+.035,-.13,pupil,.145*openness*(scared?.72:1),0,0,Math.PI*2);c.fill();
+            if(openness>.6)circle(c,ex+.005,-.185,.033,'#fff');
+          }else{c.strokeStyle='#182235';c.lineWidth=.045;c.beginPath();c.moveTo(ex-.18,-.15);c.lineTo(ex+.18,-.15);c.stroke();}
+          if(scared||chase){
+            c.lineWidth=.055;c.lineCap='round';c.strokeStyle='#15253a';c.beginPath();
+            const outer=ex+Math.sign(ex)*.19,inner=ex-Math.sign(ex)*.19;
+            c.moveTo(outer,scared?-.42:-.42);c.lineTo(inner,scared?-.50:-.29);c.stroke();
+          }
+        }
+        c.strokeStyle='#15253a';c.lineWidth=.075;c.lineCap='round';
+        if(scared){
+          c.fillStyle='#15253a';c.beginPath();c.ellipse(0,.22,.115,.15,0,0,Math.PI*2);c.fill();
+        }else if(chase){
+          c.fillStyle='#15253a';c.beginPath();c.moveTo(-.22,.16);c.quadraticCurveTo(0,.25,.22,.14);c.quadraticCurveTo(.09,.43,-.12,.34);c.closePath();c.fill();
+          c.fillStyle='#fff';c.beginPath();c.moveTo(-.16,.18);c.quadraticCurveTo(0,.23,.16,.17);c.lineTo(.09,.25);c.quadraticCurveTo(0,.27,-.10,.24);c.closePath();c.fill();
+        }else{c.beginPath();c.moveTo(-.18,.19);c.quadraticCurveTo(0,.35,.18,.19);c.stroke();}
+        // 动态外环：双向流光、亮度脉冲、旋转拖尾与移动光点。
+        const angle=now*.0022+phase;
+        const pulse=.5+.5*Math.sin(now*.004+phase);
+        c.strokeStyle='rgba(255,255,255,.20)';c.lineWidth=.035;c.beginPath();c.arc(0,0,1.015,0,Math.PI*2);c.stroke();
+        c.strokeStyle=`rgba(125,211,252,${.14+pulse*.23})`;c.lineWidth=.07+pulse*.02;c.beginPath();c.arc(0,0,1.06,0,Math.PI*2);c.stroke();
+        for(let i=0;i<9;i++){
+          const strength=(9-i)/9, trail=angle-i*.145;
+          c.strokeStyle=`rgba(215,251,255,${.12+strength*.75})`;c.lineWidth=.026+.035*strength;
+          c.beginPath();c.arc(0,0,1.035,trail-.16,trail+.02);c.stroke();
+        }
+        const reverse=-angle*.68+Math.PI;
+        c.strokeStyle=`rgba(255,255,255,${.4+pulse*.5})`;c.lineWidth=.045;c.beginPath();c.arc(0,0,1.075,reverse,reverse+.5);c.stroke();
+        circle(c,Math.cos(angle)*1.035,Math.sin(angle)*1.035,.046,'#fff');
+        // 帽子绘制在额头上方，不遮眼睛。
+        if (hat==='santa_hat'||hat==='elf_hat') {
+          const santa=hat==='santa_hat';
+          c.fillStyle=santa?'#dc2626':'#16a34a';
+          c.beginPath(); c.moveTo(-.64,-.75); c.quadraticCurveTo(-.35,-1.65,.28,-1.5); c.quadraticCurveTo(.68,-1.43,.74,-1.02); c.lineTo(.39,-1.10); c.lineTo(.62,-.75); c.closePath(); c.fill();
+          c.fillStyle=santa?'#fff':'#ef4444'; c.beginPath(); c.roundRect(-.69,-.87,1.38,.23,.10); c.fill();
+          circle(c,.74,-1.03,.16,santa?'#fff':'#facc15');
+        } else if(hat==='crown_gold') {
+          polygon(c,[[-.6,-.72],[-.69,-1.28],[-.28,-1.03],[0,-1.45],[.28,-1.03],[.69,-1.28],[.6,-.72]],'#facc15');
+          c.fillStyle='#f59e0b'; c.fillRect(-.60,-.79,1.2,.09);
+          circle(c,0,-1.02,.09,'#f43f5e');
+        } else if(hat==='visor_rx') {
+          c.fillStyle='#0e7490'; c.beginPath(); c.roundRect(-.57,-.72,1.14,.18,.08); c.fill();
+          c.fillStyle='#67e8f9'; c.fillRect(-.45,-.69,.9,.045);
+        } else if(hat==='snow_hat'){
+          c.fillStyle='#111827';c.beginPath();c.roundRect(-.43,-1.44,.86,.65,.08);c.fill();
+          c.fillStyle='#b91c1c';c.fillRect(-.43,-.98,.86,.14);
+          c.fillStyle='#111827';c.beginPath();c.roundRect(-.70,-.87,1.40,.16,.07);c.fill();
+          circle(c,.30,-.99,.075,'#22c55e');circle(c,.38,-.98,.045,'#ef4444');
+        } else if(hat==='antler_hat'){
+          c.strokeStyle='#78350f';c.lineWidth=.10;c.lineCap='round';c.lineJoin='round';
+          for(const sign of [-1,1]){c.beginPath();c.moveTo(sign*.42,-.78);c.lineTo(sign*.65,-1.15);c.lineTo(sign*.57,-1.50);c.moveTo(sign*.63,-1.13);c.lineTo(sign*.86,-1.34);c.lineTo(sign*.86,-1.48);c.moveTo(sign*.60,-1.29);c.lineTo(sign*.34,-1.45);c.stroke();
+            polygon(c,[[sign*.39,-.80],[sign*.80,-.96],[sign*.72,-.70]],'#b77937');}
+          circle(c,0,-.81,.11,'#ef4444');
+        } else if(hat==='gift_hat'){
+          c.fillStyle='#be123c';c.beginPath();c.moveTo(0,-.88);c.bezierCurveTo(-.95,-.65,-.86,-1.50,-.44,-1.28);c.quadraticCurveTo(-.15,-1.19,0,-.96);c.bezierCurveTo(.86,-1.50,.95,-.65,.10,-.88);c.closePath();c.fill();
+          polygon(c,[[-.12,-.94],[-.45,-.63],[-.18,-.70],[0,-.90],[.18,-.70],[.45,-.63],[.12,-.94]],'#f43f5e');circle(c,0,-.94,.13,'#facc15');
+        } else if(hat==='ginger_hat'){
+          c.fillStyle='#92400e';c.fillRect(-.10,-.88,.20,.20);
+          polygon(c,[[-.42,-.82],[-.26,-1.02],[-.36,-1.02],[-.13,-1.33],[-.24,-1.32],[0,-1.62],[.24,-1.32],[.13,-1.33],[.36,-1.02],[.26,-1.02],[.42,-.82]],'#15803d');
+          circle(c,0,-1.36,.045,'#facc15');circle(c,-.18,-1.06,.055,'#f43f5e');circle(c,.16,-.92,.05,'#f8fafc');circle(c,0,-1.56,.09,'#facc15');
+        } else if(hat==='frost_hat'){
+          polygon(c,[[-.64,-.72],[-.72,-1.13],[-.36,-1.03],[-.22,-1.50],[0,-1.22],[.22,-1.50],[.36,-1.03],[.72,-1.13],[.64,-.72]],'#67e8f9');
+          polygon(c,[[-.25,-1.49],[0,-1.22],[.25,-1.49],[.13,-.92],[-.13,-.92]],'#e0f2fe');c.fillStyle='#0284c7';c.fillRect(-.64,-.80,1.28,.08);circle(c,0,-.96,.085,'#fff');
+        } else if(hat==='astro_hat'){
+          c.strokeStyle='#cbd5e1';c.lineWidth=.09;c.beginPath();c.moveTo(0,-.78);c.lineTo(0,-1.36);c.stroke();
+          circle(c,0,-1.40,.15,'#a78bfa');circle(c,-.035,-1.44,.047,'#fff');c.fillStyle='#334155';c.beginPath();c.roundRect(-.39,-.87,.78,.18,.07);c.fill();
+          c.strokeStyle='#22d3ee';c.lineWidth=.035;c.beginPath();c.arc(0,-1.40,.22,-.5,2.2);c.stroke();
+        }
+        c.restore();
+      }
+      function getAppearance(map=equippedMap) {
+        const santa=map.color==='santa_skin';
+        return {color: (SHOP_ITEMS.find(item=>item.id===map.color && item.cat==='color')||SHOP_ITEMS[0]).color,cloth:santa&&(!map.cloth||map.cloth==='none_cloth')?'santa_cloth':map.cloth,hat:map.hat||'none_hat',santa,trail:map.trail||'classic_trail'};
+      }
+      function makePreview(item) {
+        const preview=document.createElement('canvas'); preview.width=128; preview.height=100;
+        preview.style.cssText='width:80px;height:62px;display:block';
+        const map={color: item.cat==='color'?item.id:'cyber',cloth:'none_cloth',hat:'none_hat',trail:'classic_trail',[item.cat]:item.id};
+        const c=preview.getContext('2d');
+        if(item.cat==='trail'){
+          drawTrailPreview(c,item.id,81,55,23,500);
+          drawCell(c,90,55,23,getAppearance(map),500);
+        }else drawCell(c,64,59,29,getAppearance(map),500);
+        return preview;
+      }
+      function drawTrailPreview(c,kind,x,y,r,now){
+        if(kind==='classic_trail'){
+          c.save();c.strokeStyle='#38bdf8';c.lineWidth=r*.65;c.lineCap='round';c.globalAlpha=.45;
+          c.beginPath();c.moveTo(x-r*2.4,y);c.lineTo(x,y);c.stroke();c.restore();
+        }else for(let n=2;n>=0;n--)drawTrailIcon(c,kind,x-r*(.95+n*.75),y,Math.max(12,r*.67),0,1-n*.22,now,n);
+      }
+      let currentPreviewCanvas;
+      function renderEquippedPreview() {
+        const previewEl=document.getElementById('current-skin-preview');
+        if (!currentPreviewCanvas) {
+          currentPreviewCanvas=document.createElement('canvas'); currentPreviewCanvas.width=240; currentPreviewCanvas.height=200;
+          currentPreviewCanvas.style.cssText='width:120px;height:100px;display:block';
+          previewEl.replaceChildren(currentPreviewCanvas);
+        }
+        animatePreview(performance.now());
+        document.getElementById('current-skin-gems').textContent=String(gems);
+      }
+      function animatePreview(now) {
+        if(!currentPreviewCanvas) return;
+        const c=currentPreviewCanvas.getContext('2d'); c.clearRect(0,0,240,200);
+        const appearance=getAppearance();
+        if(appearance.trail==='classic_trail')drawCell(c,120,115,58,appearance,now,.4);
+        else {drawTrailPreview(c,appearance.trail,148,110,43,now);drawCell(c,165,110,43,appearance,now,.4);}
+      }
+      function syncShopTabs() {
+        document.querySelectorAll('.shop-tab').forEach((tab) => {
+          const active = tab.dataset.cat === activeShopCat;
+          tab.className = `shop-tab rounded-lg py-1.5 text-[11px] font-bold border ${
+            active
+              ? 'border-sky-400 bg-sky-950/60 text-sky-200'
+              : 'border-slate-700 bg-slate-800/70 text-slate-300'
+          }`;
+        });
+      }
+
+      function renderShop() {
+        syncShopTabs();
+        renderEquippedPreview();
+        const targets = [document.getElementById('skin-list'), document.getElementById('hud-skin-list')].filter(Boolean);
+        const list = SHOP_ITEMS.filter((item) => item.cat === activeShopCat);
+        targets.forEach((target) => {
+          const scroll=target.scrollTop;
+          target.innerHTML = '';
+          list.forEach((s) => {
+            const isOwned = ownedSkins.includes(s.id);
+            const isEquipped = equippedMap[s.cat] === s.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = skinDisplayName(s);
+            btn.setAttribute('aria-label', skinDisplayName(s)+' · '+(isEquipped?t('equipped'):isOwned?t('equip'):t('buy')+' '+s.price+' '+t('gems')));
+            btn.className = `rounded-lg p-2 text-[11px] border flex flex-col items-center gap-1 ${
+              isEquipped ? 'border-sky-400 bg-sky-950/60' : 'border-slate-700 bg-slate-800/70'
+            }`;
+            btn.appendChild(makePreview(s));
+            const name=document.createElement('span');name.className='shop-name';name.textContent=skinDisplayName(s);btn.appendChild(name);
+            const status=document.createElement("span"); status.className="text-slate-300"; status.textContent=isEquipped?t('equipped'):isOwned?t('equip'):"💎 "+s.price; btn.appendChild(status);
+            btn.addEventListener('click', () => {
+              if (isOwned) {
+                equippedMap[s.cat] = s.id;
+                if(s.id==='santa_skin'){equippedMap.cloth='none_cloth';equippedMap.hat='none_hat';}
+                if(networkActive)sendNet({type:'appearance',appearance:getAppearance()});
+                syncStats();
+                renderShop();
+              } else if (gems >= s.price) {
+                gems -= s.price;
+                ownedSkins.push(s.id);
+                equippedMap[s.cat] = s.id;
+                if(s.id==='santa_skin'){equippedMap.cloth='none_cloth';equippedMap.hat='none_hat';}
+                if(networkActive)sendNet({type:'appearance',appearance:getAppearance()});
+                syncStats();
+                renderShop();
+              } else {
+                showToast(t('insufficient'));
+              }
+            });
+            target.appendChild(btn);
+          });
+          target.scrollTop=scroll;
+        });
+      }
+
+      function setMode(mode) {
+        if(networkWaiting)return;
+        selectedMode = mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          const active = b.dataset.mode === mode;
+          b.className = `mode-btn rounded-xl py-2 text-xs font-bold border ${
+            active ? 'border-sky-400 bg-sky-950/70 text-sky-200' : 'border-slate-700 bg-slate-800/70 text-slate-300'
+          }`;
+        });
+        document.getElementById('private-room-box').classList.toggle('hidden', mode !== 'private');
+        if(mode==='private'){confirmedJoinCode=null;refreshPrivateRoomStatus();}
+        else document.getElementById('play-btn').textContent=t('play');
+      }
+
+      function generate7DigitRoom() {
+        const code=String(1+Math.floor(Math.random()*PRIVATE_ROOM_MAX)).padStart(7,'0');
+        document.getElementById('room-code-input').value=code;
+        document.getElementById('room-password-input').value='';
+        roomCode=code;
+        confirmedJoinCode=null;
+        refreshPrivateRoomStatus();
+      }
+
+
+      let socket=null,networkActive=false,networkID=null,networkWaiting=false,lastInputSend=0;
+      let remoteCells=new Map(), roster=new Map(),networkTimer;
+      // Predict only the local player's motion. The server still owns mass, food,
+      // collisions, eliminations and records; other cells follow their snapshots.
+      let sentControl=null,joinSentAt=0,leadMs=0,lastServerFrame=0;
+      let correctionX=0,correctionY=0;
+      const recentControls=[];
+      function clearPrediction(){
+        sentControl=null;recentControls.length=0;
+        lastServerFrame=lastInputSend=0;
+        correctionX=correctionY=leadMs=0;
+      }
+      function currentControl(){
+        const dx=pointer.x-canvas.width/2,dy=pointer.y-canvas.height/2;
+        const moving=controlsOpen()&&pointer.active&&dx*dx+dy*dy>81;
+        return {moving,boost:moving&&boostKeyHeld,angle:moving?Math.atan2(dy,dx):0};
+      }
+      function publishControl(now=performance.now(),input=currentControl()){
+        if(!networkActive||!inGame||!socket?.connected)return;
+        const previous=sentControl,elapsed=now-lastInputSend;
+        const changed=!previous||input.moving!==previous.moving||input.boost!==previous.boost||
+          Math.abs(input.angle-previous.angle)>.002;
+        // Send turns promptly. Cap rapid mouse events below the server rate limit.
+        if(previous&&(elapsed<25||(!changed&&elapsed<110)))return;
+        lastInputSend=now;sentControl=input;
+        recentControls.push({time:now,...input});
+        while(recentControls.length>2&&recentControls[1].time<now-650)recentControls.shift();
+        socket.emit('input',input);
+      }
+      function stepLocal(cell,input,dt){
+        const boost=input.boost&&cell.mass>30;
+        const speed=input.moving?movementSpeed(cell)*(boost?1.7:1):0;
+        moveCell(cell,Math.cos(input.angle)*speed,Math.sin(input.angle)*speed,dt);
+        cell.boosting=boost&&Math.hypot(cell.vx,cell.vy)>10;
+      }
+      function reconcileSelf(first){
+        const now=performance.now();
+        const stale=now-lastServerFrame>450;
+        lastServerFrame=now;
+        if(first){
+          // The join request is echoed through the same Socket.IO connection.
+          // The simulation advances in 50 ms steps, on average half a step ahead.
+          leadMs=Math.min(320,Math.max(0,now-joinSentAt-25));
+        }
+        if(first||stale||Math.hypot(me.netX-me.x,me.netY-me.y)>180){
+          me.x=me.netX;me.y=me.netY;me.trail=[];
+          correctionX=correctionY=0;
+          if(stale)recentControls.length=0;
+          sentControl=null;
+          return;
+        }
+        // Re-run recent directions on top of this snapshot instead of pulling the
+        // camera back to an older position on every packet.
+        const target={x:me.netX,y:me.netY,mass:me.mass};
+        const from=now-leadMs;
+        for(let i=0;i<recentControls.length;i++){
+          const item=recentControls[i];
+          const start=Math.max(from,item.time);
+          const end=recentControls[i+1]?.time??now;
+          if(end>start)stepLocal(target,item,(end-start)/1000);
+        }
+        correctionX=target.x-me.x;
+        correctionY=target.y-me.y;
+      }
+      function predictSelf(dt){
+        const now=performance.now(),input=currentControl();
+        publishControl(now,input);
+        if(now-lastServerFrame>400){
+          me.vx=me.vy=0;me.boosting=false;
+          return;
+        }
+        // Use a single movement budget per frame. Adding a correction to a
+        // full-speed step could make the camera surge on sharp turns.
+        const oldX=me.x,oldY=me.y;
+        stepLocal(me,input,dt);
+        const baseX=me.x,baseY=me.y;
+        const moveX=baseX-oldX,moveY=baseY-oldY;
+        const travel=Math.hypot(moveX,moveY);
+        const error=Math.hypot(correctionX,correctionY);
+        if(dt<=0||error<.001)return;
+        let factor=Math.min(1-Math.exp(-10*dt),movementSpeed(me)*.52*dt/error);
+        if(travel>0){
+          // Small course adjustments only. Keep the mouse responsive and
+          // prevent a correction from reversing a recent input.
+          factor=Math.min(factor,travel*.10/error);
+        }
+        let dx=moveX+correctionX*factor,dy=moveY+correctionY*factor;
+        if(input.moving){
+          const budget=movementSpeed(me)*(input.boost&&me.mass>30?1.7:1)*dt;
+          const length=Math.hypot(dx,dy);
+          if(length>budget){dx*=budget/length;dy*=budget/length}
+        }
+        me.x=Math.max(0,Math.min(WORLD_SIZE,oldX+dx));
+        me.y=Math.max(0,Math.min(WORLD_SIZE,oldY+dy));
+        correctionX-=me.x-baseX;correctionY-=me.y-baseY;
+      }
+      function setNetworkWaiting(waiting){
+        networkWaiting=waiting;
+        for(const button of document.querySelectorAll('#play-btn,.mode-btn,.private-action,#room-code-input,#room-password-input,#random-room-btn'))
+          button.disabled=waiting;
+        clearTimeout(networkTimer);
+        if(waiting)networkTimer=setTimeout(()=>{closeNetwork();showToast(t('disconnected'))},18000);
+      }
+      function closeNetwork(){
+        setNetworkWaiting(false);
+        const old=socket;socket=null;
+        networkActive=false;networkID=null;remoteCells.clear();roster.clear();clearPrediction();
+        if(old){old.removeAllListeners();old.disconnect()}
+        clearTimeout(showToast._t);
+        document.getElementById('toast').classList.add('hidden');
+        document.getElementById('exit-btn').disabled=false;
+      }
+      function sendNet(data){
+        if(!socket?.connected)return;
+        if(data.type==='appearance')socket.emit('appearance',data);
+        else if(data.type==='leave'){
+          document.getElementById('exit-btn').disabled=true;
+          socket.emit('leaveRoom');
+          networkTimer=setTimeout(()=>{if(networkActive){closeNetwork();finishGame(t('exited'))}},3000);
+        }
+      }
+      function applySnapshot(m,first=false){
+        if(m.full)foods=[];
+        for(const f of m.food)foods[f[0]]={x:f[1],y:f[2],color:f[3]};
+        if(m.roster)lastHud=0;
+        if(m.roster)roster=new Map(m.roster.map(([id,name,color,appearance,ai])=>[id,{name,color,appearance,ai}]));
+        const next=new Map(),others=[];
+        for(const [id,x,y,mass,vx,vy,boost,action,targetId] of m.cells){
+          const cell=id===networkID?me:remoteCells.get(id)||{trail:[]};
+          if(first||!remoteCells.has(id)||Math.hypot(cell.x-x,cell.y-y)>180){
+            cell.x=x;cell.y=y;cell.trail=[];
+          }
+          Object.assign(cell,roster.get(id),{id,netX:x,netY:y,mass,vx,vy,boosting:!!boost,
+            intent:action===1?'chase':action===2?'flee':'wander',targetId});
+          next.set(id,cell);if(id!==networkID)others.push(cell);
+        }
+        for(const c of next.values())c.target=next.get(c.targetId)||null;
+        remoteCells=next;bots=others;roomHumanCount=1;
+        reconcileSelf(first);
+        worldRecord=m.record;
+        const stats=m.scores[networkID];
+        if(stats){
+          if(stats[1]>eatenCells)playEatSound();
+          eatenFood=stats[0];eatenCells=stats[1];
+          if(activeRunMode==='online')bestMass=Math.max(bestMass,stats[2]);
+        }
+      }
+      function startGame(){
+        if(adPending||inGame||networkWaiting)return;
+        me.name=playerNickname();
+        if(selectedMode==='ai'){beginGame();return}
+        if(typeof window.io!=='function'||!/^https?:$/.test(location.protocol)){showToast(t('needServer'));return}
+        const mode=selectedMode, isPrivate=mode==='private';
+        const code=isPrivate?document.getElementById('room-code-input').value:'';
+        const passInput=document.getElementById('room-password-input');
+        const password=isPrivate&&(privateAction==='create'||confirmedJoinCode===code)?passInput.value:'';
+        if(isPrivate&&!validPrivateCode(code)){showToast(t('invalidCode'));return}
+        if(!validPrivatePassword(password)){showToast(t('invalidPass'));return}
+        const message={mode,action:privateAction,roomCode:code,password,name:me.name,appearance:getAppearance()};
+        setNetworkWaiting(true);showToast(t('connecting'),18000);
+        const conn=socket=window.io({forceNew:true,autoConnect:false,reconnection:false,timeout:15000});
+        conn.once('connect',()=>{joinSentAt=performance.now();conn.emit('joinRoom',message)});
+        conn.on('joinIssue',m=>{
+          closeNetwork();
+          if(m.needPassword){
+            confirmedJoinCode=code;passInput.value='';refreshPrivateRoomStatus();passInput.focus();
+          }else{
+            showToast(t(m.key));
+            if(m.key==='wrongPass'){passInput.value='';passInput.focus()}
+            if(m.key==='notFound'){confirmedJoinCode=null;refreshPrivateRoomStatus()}
+          }
+        });
+        conn.on('joined',m=>{
+          setNetworkWaiting(false);
+          clearTimeout(showToast._t);document.getElementById('toast').classList.add('hidden');
+          selectedMode=m.mode;roomCode=m.code;confirmedJoinCode=null;passInput.value='';
+          clearPrediction();networkID=m.id;networkActive=true;beginGame();applySnapshot(m,true);
+        });
+        conn.on('state',m=>{if(networkActive)applySnapshot(m)});
+        conn.on('end',m=>{
+          if(!networkActive)return;
+          worldRecord=m.record;
+          if(activeRunMode==='online')bestMass=Math.max(bestMass,m.best);
+          eatenFood=m.eatenFood;eatenCells=m.eatenCells;
+          closeNetwork();finishGame(m.reason==='eaten'?t('eaten',{name:m.killer}):t('exited'));
+        });
+        function lost(){
+          if(socket!==conn)return;
+          const was=networkActive;closeNetwork();
+          if(was)finishGame(t('disconnected'));else showToast(t('disconnected'));
+        }
+        conn.on('disconnect',lost);conn.on('connect_error',lost);conn.connect();
+      }
+      function beginGame() {
+        if (inGame) return;
+        if(!networkActive)initWorld(selectedMode);else{foods=[];bots=[];roomHumanCount=1;}
+        document.getElementById('hud-shop-btn').classList.toggle('hidden', selectedMode === 'online');
+        document.getElementById('hud-shop-modal').classList.add('hidden');
+        resetControls(); me.boosting = false; boostHeat=0;
+        me.x = WORLD_SIZE / 2;
+        me.y = WORLD_SIZE / 2;
+        me.mass = INITIAL_MASS;
+        runStartMass = INITIAL_MASS;
+        runStartTime = Date.now();
+        sessionPlaySeconds=0;
+        eatenFood = 0;
+        eatenCells = 0;
+        inGame = true;
+        activeRunMode=selectedMode;
+        me.vx=0;me.vy=0;me.trail=[];
+        startMusic();
+        sdkGameplay(true);
+        updateRewardAdButton();
+
+        updateHudMode();
+        document.getElementById('menu-overlay').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        syncStats();
+        if(activeRunMode==='private'||activeRunMode==='ai')showToast(t('noRecord'),4500);
+      }
+
+      function endGame(reason){
+        if(networkActive){sendNet({type:'leave'});return;}
+        finishGame(reason);
+      }
+      function finishGame(reason) {
+        if (!inGame) return;
+        syncStats();
+        inGame = false;
+        closeSettings();
+        me.intent='wander';me.target=null;me.trail=[];initWorld('online');
+        activeRunMode=null;
+        stopMusic();
+        sdkGameplay(false);
+        if(sessionPlaySeconds>=AD_MIN_PLAY_SECONDS)adEligible=true;
+        updateRewardAdButton();
+        resetControls(); me.boosting = false; boostHeat=0;
+        const reward = Math.min(25, Math.floor(eatenFood * 0.25) + eatenCells * 5);
+        gems += reward;
+        syncStats();
+        renderShop();
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('hud-shop-modal').classList.add('hidden');
+        document.getElementById('menu-overlay').classList.remove('hidden');
+        if(selectedMode==='private')setPrivateAction('join');
+        showToast(t('earned',{reason,amount:reward}));
+      }
+
+      document.getElementById('menu-settings-btn').addEventListener('click',openSettings);
+      document.getElementById('hud-settings-btn').addEventListener('click',openSettings);
+      document.getElementById('close-settings-btn').addEventListener('click',closeSettings);
+      document.getElementById('settings-sound-btn').addEventListener('click',toggleAudio);
+      document.getElementById('volume-range').addEventListener('input',e=>setVolume(e.target.value));
+      document.getElementById('language-select').addEventListener('change',e=>applyLanguage(e.target.value));
+      window.addEventListener('keydown',e=>{if(settingsOpen&&e.code==='Escape'){e.preventDefault();closeSettings();}});
+      document.getElementById('reward-ad-btn').addEventListener('click',requestRewardedAd);
+      document.getElementById('menu-audio-btn').addEventListener('click',toggleAudio);
+      document.getElementById('hud-audio-btn').addEventListener('click',toggleAudio);
+      updateAudioLabels();
+      // 事件绑定
+      document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+      document.getElementById('private-create-btn').addEventListener('click',()=>setPrivateAction('create'));
+      document.getElementById('private-join-btn').addEventListener('click',()=>setPrivateAction('join'));
+      const roomInput = document.getElementById('room-code-input');
+      roomInput.addEventListener('input', () => {
+        roomInput.value = roomInput.value.replace(/\D/g, '').slice(0, 7);
+        roomCode = roomInput.value;
+        if(confirmedJoinCode!==roomInput.value){confirmedJoinCode=null;if(privateAction==='join')document.getElementById('room-password-input').value='';}
+        refreshPrivateRoomStatus();
+      });
+      const passwordInput=document.getElementById('room-password-input');
+      passwordInput.addEventListener('input',()=>{passwordInput.value=passwordInput.value.replace(/[^0-9]/g,'').slice(0,5);});
+      document.getElementById('random-room-btn').addEventListener('click', generate7DigitRoom);
+
+      document.querySelectorAll('.shop-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeShopCat = tab.dataset.cat || 'color';
+          renderShop();
+        });
+      });
+
+      document.getElementById('hud-shop-btn').addEventListener('click', () => {
+        if (!inGame || selectedMode === 'online') return;
+        resetControls();renderShop();
+        document.getElementById('hud-shop-modal').classList.remove('hidden');
+        sdkGameplay(false);
+      });
+      document.getElementById('close-hud-shop-btn').addEventListener('click', () => {
+        document.getElementById('hud-shop-modal').classList.add('hidden');
+        if(inGame)sdkGameplay(true);
+      });
+
+      document.getElementById('play-btn').addEventListener('click', startGame);
+      document.getElementById('exit-btn').addEventListener('click', () => endGame(t('exited')));
+
+      const boostButton=document.getElementById('mobile-boost');
+      const stick=document.getElementById('stick');
+      const heldKeys=new Set();
+      let steerID=null,boostID=null,anchorX=0,anchorY=0;
+      function controlsOpen(){
+        return inGame&&!settingsOpen&&document.getElementById('hud-shop-modal').classList.contains('hidden');
+      }
+      function refreshBoost(){
+        boostKeyHeld=heldKeys.size>0||boostID!==null;
+        boostButton.classList.toggle('held',boostKeyHeld);
+        boostButton.setAttribute('aria-pressed',String(boostKeyHeld));
+        publishControl();
+      }
+      function resetControls(){
+        steerID=boostID=null;
+        pointer.active=false;
+        stick.classList.add('hidden');
+        heldKeys.clear();refreshBoost();
+      }
+      function steer(e){
+        if(!controlsOpen())return;
+        if(e.pointerType==='mouse'&&steerID===null){
+          pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;publishControl();return;
+        }
+        if(e.pointerId!==steerID)return;
+        // A shorter physical throw makes reversals quicker. Scaling x and y
+        // alone would leave atan2 unchanged. Move the pivot as the thumb travels.
+        let dx=e.clientX-anchorX,dy=e.clientY-anchorY;
+        const length=Math.hypot(dx,dy), radius=32/touchGain;
+        if(length>radius){
+          dx*=radius/length;dy*=radius/length;
+          anchorX=e.clientX-dx;anchorY=e.clientY-dy;
+          stick.style.transform='translate('+(anchorX-42)+'px,'+(anchorY-42)+'px)';
+        }
+        const x=dx*touchGain,y=dy*touchGain;
+        stick.firstElementChild.style.transform='translate('+x+'px,'+y+'px)';
+        pointer.x=canvas.width/2+x*2;pointer.y=canvas.height/2+y*2;
+        pointer.active=length*touchGain>5;publishControl();
+      }
+      canvas.addEventListener('pointerdown',e=>{
+        if(!controlsOpen())return;
+        if(e.pointerType==='mouse'){steer(e);return}
+        if(steerID!==null)return;
+        e.preventDefault();
+        steerID=e.pointerId;canvas.setPointerCapture(steerID);
+        anchorX=e.clientX;anchorY=e.clientY;
+        stick.style.transform='translate('+(anchorX-42)+'px,'+(anchorY-42)+'px)';
+        stick.classList.remove('hidden');steer(e);
+      });
+      canvas.addEventListener('pointermove',steer);
+      // HUD buttons should not interrupt mouse steering when crossed.
+      document.getElementById('hud').addEventListener('pointermove',e=>{
+        if(e.pointerType==='mouse')steer(e);
+      });
+      boostButton.addEventListener('pointerdown',e=>{
+        if(!controlsOpen()||boostID!==null)return;
+        e.preventDefault();boostID=e.pointerId;
+        boostButton.setPointerCapture(boostID);refreshBoost();
+      });
+      function releasePointer(e){
+        if(e.pointerId===steerID){steerID=null;pointer.active=false;stick.classList.add('hidden');publishControl()}
+        if(e.pointerId===boostID){boostID=null;refreshBoost()}
+      }
+      for(const type of ['pointerup','pointercancel','lostpointercapture']){
+        canvas.addEventListener(type,releasePointer);
+        boostButton.addEventListener(type,releasePointer);
+      }
+      boostButton.addEventListener('contextmenu',e=>e.preventDefault());
+      window.addEventListener('keydown',e=>{
+        if(controlsOpen()&&['Space','ShiftLeft','ShiftRight'].includes(e.code)){
+          e.preventDefault();heldKeys.add(e.code);refreshBoost();
+        }
+      });
+      window.addEventListener('keyup',e=>{heldKeys.delete(e.code);refreshBoost()});
+      window.addEventListener('blur',resetControls);
+      window.addEventListener('resize',resetControls);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)resetControls()});
+
+      let lastHud=0,lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        if (inGame && selectedMode === 'ai' && (settingsOpen||!document.getElementById('hud-shop-modal').classList.contains('hidden'))) { requestAnimationFrame(loop); return; }
+
+        if(!inGame) animatePreview(now);
+        if(networkActive&&inGame){
+          predictSelf(dt);
+          // 其他球也按速度向前推算，和自己的预测位置保持同一时间点。
+          const ahead=Math.min(.35,(leadMs+now-lastServerFrame)/1000);
+          for(const c of bots){
+            if(!Number.isFinite(c.netX))continue;
+            const a=Math.min(1,dt*18);
+            const tx=Math.max(0,Math.min(WORLD_SIZE,c.netX+c.vx*ahead));
+            const ty=Math.max(0,Math.min(WORLD_SIZE,c.netY+c.vy*ahead));
+            c.x+=(tx-c.x)*a;c.y+=(ty-c.y)*a;
+          }
+          sessionPlaySeconds+=dt;
+          document.getElementById('hud-boost').textContent=t('boost');
+          document.getElementById('hud-boost').classList.toggle('hidden',!me.boosting);
+        }else if(inGame){
+          sessionPlaySeconds+=dt;
+          const moving=pointer.active&&Math.hypot(pointer.x-canvas.width/2,pointer.y-canvas.height/2)>9;
+          const angle=moving?Math.atan2(pointer.y-canvas.height/2,pointer.x-canvas.width/2):0;
+          const requested=boostKeyHeld&&me.mass>30&&moving;
+          const speed=movementSpeed(me)*(requested?1.7:1);
+          if(moving)moveCell(me,Math.cos(angle)*speed,Math.sin(angle)*speed,dt);
+          else{me.vx=0;me.vy=0;}
+          // 只有实际移动才消耗质量；撞墙、停止移动或松开按键不会扣除。
+          me.boosting=requested&&Math.hypot(me.vx,me.vy)>10;
+          if(me.boosting){
+            boostHeat=Math.min(1,boostHeat+dt/2.5);
+            const rate=boostCostPerSecond(me.mass,boostHeat);
+            me.mass=Math.max(30,me.mass-rate*dt);
+            document.getElementById('hud-boost').textContent=t('boost')+' (-'+rate.toFixed(1)+'/s)';
+          }else{
+            boostHeat=Math.max(0,boostHeat-dt/1.7);
+          }
+          document.getElementById('hud-boost').classList.toggle('hidden',!me.boosting);
+        }
+        if(inGame){
+          boostButton.classList.toggle('low',me.mass<=30);
+          boostButton.classList.toggle('running',me.boosting);
+        }
+        if(!networkActive)updateBots(dt);
+        // 背景网格
+        ctx.fillStyle = '#050816';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const camX = inGame ? me.x : WORLD_SIZE / 2;
+        const camY = inGame ? me.y : WORLD_SIZE / 2;
+        const offsetX = canvas.width / 2 - camX;
+        const offsetY = canvas.height / 2 - camY;
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        const gridSize = 64;
+        const startX = ((offsetX % gridSize) + gridSize) % gridSize;
+        const startY = ((offsetY % gridSize) + gridSize) % gridSize;
+        for (let x = startX; x < canvas.width; x += gridSize) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = startY; y < canvas.height; y += gridSize) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        // 显示世界边界，避免把地图以外的区域误认为可进入。
+        ctx.strokeStyle='rgba(125,211,252,.42)';ctx.lineWidth=2;
+        ctx.strokeRect(offsetX,offsetY,WORLD_SIZE,WORLD_SIZE);
+        // 更新与绘制食物
+        const foodEaters=inGame?[me,...bots]:[];
+        for (let i = 0; i < foods.length; i++) {
+          const f = foods[i];if(!f)continue;
+          if(inGame&&!networkActive){
+            let eater=null,best=1;
+            for(const cell of foodEaters){
+              const r=getRadius(cell.mass),dx=f.x-cell.x,dy=f.y-cell.y;
+              const normalized=(dx*dx+dy*dy)/(r*r);
+              if(normalized<best){best=normalized;eater=cell;}
+            }
+            if(eater){addMass(eater,f.mass);if(eater===me)eatenFood++;foods[i]=spawnFood();continue;}
+          }
+          const sx = f.x + offsetX;
+          const sy = f.y + offsetY;
+          if (sx > -20 && sx < canvas.width + 20 && sy > -20 && sy < canvas.height + 20) {
+            ctx.fillStyle = f.color;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if(inGame&&!networkActive) resolveEating();
+
+        // 按质量从小到大绘制，后绘制的大球遮住重叠的小球。
+        const drawOrder=(inGame?[...bots,me]:[...bots]).sort((a,b)=>a.mass-b.mass);
+        for(const cell of drawOrder){updateTrail(cell,now);drawTrail(ctx,cell,offsetX,offsetY,now);}
+        for(const cell of drawOrder){
+          const x=cell.x+offsetX, y=cell.y+offsetY, r=getRadius(cell.mass);
+          if(x<-r*1.7||x>canvas.width+r*1.7||y<-r*1.7||y>canvas.height+r*1.7) continue;
+          const appearance=cell===me?getAppearance():cell.appearance||{color:cell.color,cloth:'none_cloth',hat:'none_hat'};
+          drawCell(ctx,x,y,r,appearance,now,cell===me?.4:(bots.indexOf(cell)+1)*.63,expressionFor(cell,drawOrder));
+          // 姓名和质量放在球下面，不盖住表情。
+          ctx.font='bold 11px Inter, sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='#080e1c'; ctx.fillStyle='#fff';
+          const label=cell===me?cell.name:cell.name+' ('+Math.floor(cell.mass)+')';
+          ctx.strokeText(label,x,y+r+13); ctx.fillText(label,x,y+r+13);
+        }
+        if(inGame){
+          if(now-lastHud>=100){
+          lastHud=now;syncStats();
+
+          // 排行榜
+          const entries = [
+            { name: me.name + ' ('+t('self')+')', mass: me.mass },
+            ...bots.map((b) => ({ name: b.name, mass: b.mass }))
+          ].sort((a, b) => b.mass - a.mass).slice(0, 6);
+          const lb = document.getElementById('leaderboard');
+          lb.replaceChildren(...entries.map((e, idx) => { const li = document.createElement('li'); li.textContent = `${idx + 1}. ${e.name} - ${Math.floor(e.mass)}`; return li; }));
+
+          }
+          // 小地图：显示所有活跃球体和当前视野。
+          renderMinimap();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      if(/^https?:$/.test(location.protocol))fetch('/record').then(r=>r.json()).then(m=>{if(Number.isFinite(m.record)){worldRecord=Math.max(m.record,worldRecord);syncStats();}}).catch(()=>{});
+      setMode('online');
+      applyLanguage(currentLanguage);
+      updateVolumeLabels();
+      syncStats();
+      if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) initializeCrazySdk();
+      updateRewardAdButton();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+<script data-cfasync="false" src="https://bauval.org/14/207fb6aad87a8ae2e345e44287b9450a"></script>
+</body>
+</html>
