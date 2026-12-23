@@ -447,12 +447,12 @@ html.touch #game-canvas{ -webkit-touch-callout:none }
         if(adPending||settingsOpen)return;
         resetControls();settingsOpen=true;document.getElementById('settings-modal').classList.remove('hidden');
         updateVolumeLabels();updateAudioLabels();
-        if(inGame&&selectedMode==='ai')sdkGameplay(false);
+        if(inGame&&selectedMode==='ai'&&typeof sdkGameplay==='function')sdkGameplay(false);
       }
       function closeSettings(){
         if(!settingsOpen)return;
         settingsOpen=false;document.getElementById('settings-modal').classList.add('hidden');
-        if(inGame&&selectedMode==='ai')sdkGameplay(true);
+        if(inGame&&selectedMode==='ai'&&typeof sdkGameplay==='function')sdkGameplay(true);
       }
       // 原创电子循环旋律，使用 Web Audio 实时合成，不依赖外部音频。
       let audioEnabled=stored('glowcell_audio')!=='off', audioCtx=null, audioBus=null, musicTimer=null, musicStep=0, nextBeat=0;
@@ -1544,7 +1544,7 @@ function requestRewardedAd(){
         activeRunMode=selectedMode;
         me.vx=0;me.vy=0;me.trail=[];
         startMusic();
-        sdkGameplay(true);
+        if(typeof sdkGameplay==='function')sdkGameplay(true);
         updateRewardAdButton();
 
         updateHudMode();
@@ -1566,7 +1566,7 @@ function requestRewardedAd(){
         me.intent='wander';me.target=null;me.trail=[];initWorld('online');
         activeRunMode=null;
         stopMusic();
-        sdkGameplay(false);
+        if(typeof sdkGameplay==='function')sdkGameplay(false);
         if(sessionPlaySeconds>=AD_MIN_PLAY_SECONDS)adEligible=true;
         updateRewardAdButton();
         resetControls(); me.boosting = false; boostHeat=0;
@@ -1618,11 +1618,11 @@ function requestRewardedAd(){
         if (!inGame || selectedMode === 'online') return;
         resetControls();renderShop();
         document.getElementById('hud-shop-modal').classList.remove('hidden');
-        sdkGameplay(false);
+        if(typeof sdkGameplay==='function')sdkGameplay(false);
       });
       document.getElementById('close-hud-shop-btn').addEventListener('click', () => {
         document.getElementById('hud-shop-modal').classList.add('hidden');
-        if(inGame)sdkGameplay(true);
+        if(inGame&&typeof sdkGameplay==='function')sdkGameplay(true);
       });
 
       document.getElementById('play-btn').addEventListener('click', startGame);
@@ -1839,7 +1839,7 @@ function requestRewardedAd(){
       applyLanguage(currentLanguage);
       updateVolumeLabels();
       syncStats();
-      if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) initializeCrazySdk();
+      if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&typeof initializeCrazySdk==='function') initializeCrazySdk();
       updateRewardAdButton();
       requestAnimationFrame(loop);
     })();
